@@ -1,4 +1,10 @@
-import { ArrowRightStartOnRectangleIcon, ChevronUpIcon, EnvelopeIcon, HomeIcon } from '@heroicons/react/16/solid';
+import {
+    ArrowRightStartOnRectangleIcon,
+    ChevronUpIcon,
+    EnvelopeIcon,
+    GlobeAltIcon,
+    HomeIcon,
+} from '@heroicons/react/16/solid';
 import { router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/catalyst/avatar';
@@ -99,6 +105,13 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 <HomeIcon />
                                 <SidebarLabel>Dashboard</SidebarLabel>
                             </SidebarItem>
+                            <SidebarItem
+                                href="/games"
+                                current={pathname === '/games' || pathname.startsWith('/games/')}
+                            >
+                                <GlobeAltIcon />
+                                <SidebarLabel>Games</SidebarLabel>
+                            </SidebarItem>
                         </SidebarSection>
 
                         {auth.can.manageInvitations && (
@@ -132,7 +145,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                                 {user.name}
                                             </span>
                                             <span className="block truncate text-xs/5 font-normal text-zinc-500 dark:text-zinc-400">
-                                                {user.is_admin ? 'Administrator' : 'Player'}
+                                                {user.is_admin ? 'Administrator' : 'Member'}
                                             </span>
                                         </span>
                                     </span>

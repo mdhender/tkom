@@ -9,6 +9,9 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/gamemasters"
+	"app/handlers/gameplayers"
+	"app/handlers/games"
 	"app/handlers/invitationacceptances"
 	"app/handlers/invitationexpirations"
 	"app/handlers/invitations"
@@ -30,6 +33,20 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+
+		route.Get("/games", games.Index).Name("games.index")
+		route.Get("/games/create", games.Create).Name("games.create")
+		route.Post("/games", games.Store)
+		route.Get("/games/{game}", games.Show).Name("games.show")
+		route.Get("/games/{game}/edit", games.Edit).Name("games.edit")
+		route.Patch("/games/{game}", games.Update)
+		route.Delete("/games/{game}", games.Destroy).Name("games.destroy")
+
+		route.Post("/games/{game}/players", gameplayers.Store).Name("games.players.store")
+		route.Patch("/games/{game}/players/{player}", gameplayers.Update).Name("games.players.update")
+
+		route.Post("/games/{game}/masters", gamemasters.Store).Name("games.masters.store")
+		route.Delete("/games/{game}/masters/{master}", gamemasters.Destroy).Name("games.masters.destroy")
 
 		route.Get("/admin/invitations", invitations.Index).Name("admin.invitations.index")
 		route.Post("/admin/invitations", invitations.Store)

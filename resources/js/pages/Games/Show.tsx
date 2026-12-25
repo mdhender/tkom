@@ -1,0 +1,206 @@
+import { Form, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { Alert, AlertActions, AlertDescription, AlertTitle } from '@/components/catalyst/alert';
+import { Badge } from '@/components/catalyst/badge';
+import { Button } from '@/components/catalyst/button';
+import { ErrorMessage, Field, Label } from '@/components/catalyst/fieldset';
+import { Heading, Subheading } from '@/components/catalyst/heading';
+import { Input } from '@/components/catalyst/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/catalyst/table';
+import { Text } from '@/components/catalyst/text';
+import AppLayout from '@/layouts/AppLayout';
+import type { Game, GameMaster, GamePlayer, SharedProps } from '@/types';
+
+type Props = {
+    game: Game;
+    players: GamePlayer[];
+    masters: GameMaster[];
+    can: { manage: boolean; administer: boolean };
+};
+
+function formatDate(value: string): string {
+    return new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' });
+}
+
+function EmailForm({ action, label, placeholder }: { action: string; label: string; placeholder: string }) {
+    return (
+        <Form
+            action={action}
+            method="post"
+            resetOnSuccess
+            options={{ preserveScroll: true }}
+            className="mt-4 flex max-w-xl flex-wrap items-start gap-3"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <Field className="min-w-64 flex-1">
+                        <Label className="sr-only">Account email</Label>
+                        <Input type="email" name="email" required placeholder={placeholder} invalid={!!errors.email} />
+                        {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
+                    </Field>
+                    <Button type="submit" outline disabled={processing}>
+                        {label}
+                    </Button>
+                </>
+            )}
+        </Form>
+    );
+}
+
+export default function Show({ game, players, masters, can }: Props) {
+    const { auth } = usePage<SharedProps>().props;
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const activeCount = players.filter((p) => p.status === 'active').length;
+
+    function setStatus(player: GamePlayer, status: GamePlayer['status']) {
+        router.patch(`/games/${game.id}/players/${player.id}`, { status }, { preserveScroll: true });
+    }
+
+    return (
+        <AppLayout>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <Heading>{game.name}</Heading>
+                    {game.description && <Text className="mt-2 max-w-2xl whitespace-pre-line">{game.description}</Text>}
+                </div>
+                {can.manage && (
+                    <div className="flex gap-2">
+                        <Button outline href={`/games/${game.id}/edit`}>
+                            Edit
+                        </Button>
+                        {can.administer && (
+                            <Button color="red" onClick={() => setConfirmingDelete(true)}>
+                                Delete
+                            </Button>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            <section className="mt-12">
+                <div className="flex items-baseline justify-between">
+                    <Subheading>Players</Subheading>
+                    <Text>
+                        {activeCount} active of {players.length}
+                    </Text>
+                </div>
+                {can.manage && (
+                    <EmailForm
+                        action={`/games/${game.id}/players`}
+                        label="Add player"
+                        placeholder="player@example.com"
+                    />
+                )}
+                {players.length === 0 ? (
+                    <Text className="mt-6">No one has a position in this game yet.</Text>
+                ) : (
+                    <Table className="mt-6">
+                        <TableHead>
+                            <TableRow>
+                                <TableHeader>Name</TableHeader>
+                                {can.manage && <TableHeader>Email</TableHeader>}
+                                <TableHeader>Status</TableHeader>
+                                <TableHeader>Joined</TableHeader>
+                                {can.manage && <TableHeader className="text-right">Actions</TableHeader>}
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {players.map((player) => (
+                                <TableRow key={player.id}>
+                                    <TableCell className="font-medium">
+                                        {player.name}
+                                        {player.user_id === auth.user?.id && (
+                                            <span className="ml-2 text-xs text-zinc-500">(you)</span>
+                                        )}
+                                    </TableCell>
+                                    {can.manage && <TableCell className="text-zinc-500">{player.email}</TableCell>}
+                                    <TableCell>
+                                        <Badge color={player.status === 'active' ? 'lime' : 'zinc'}>
+                                            {player.status === 'active' ? 'Active' : 'Inactive'}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-zinc-500">{formatDate(player.joined_at)}</TableCell>
+                                    {can.manage && (
+                                        <TableCell className="text-right">
+                                            {player.status === 'active' ? (
+                                                <Button plain onClick={() => setStatus(player, 'inactive')}>
+                                                    Mark inactive
+                                                </Button>
+                                            ) : (
+                                                <Button plain onClick={() => setStatus(player, 'active')}>
+                                                    Reactivate
+                                                </Button>
+                                            )}
+                                        </TableCell>
+                                    )}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
+            </section>
+
+            <section className="mt-14">
+                <Subheading>Game masters</Subheading>
+                <Text className="mt-1">Game masters manage this game. Administrators manage every game.</Text>
+                {can.administer && (
+                    <EmailForm
+                        action={`/games/${game.id}/masters`}
+                        label="Add game master"
+                        placeholder="gm@example.com"
+                    />
+                )}
+                {masters.length === 0 ? (
+                    <Text className="mt-6">No game masters assigned.</Text>
+                ) : (
+                    <Table className="mt-6">
+                        <TableHead>
+                            <TableRow>
+                                <TableHeader>Name</TableHeader>
+                                {can.manage && <TableHeader>Email</TableHeader>}
+                                {can.administer && <TableHeader className="text-right">Actions</TableHeader>}
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {masters.map((master) => (
+                                <TableRow key={master.id}>
+                                    <TableCell className="font-medium">{master.name}</TableCell>
+                                    {can.manage && <TableCell className="text-zinc-500">{master.email}</TableCell>}
+                                    {can.administer && (
+                                        <TableCell className="text-right">
+                                            <Button
+                                                plain
+                                                onClick={() =>
+                                                    router.delete(`/games/${game.id}/masters/${master.id}`, {
+                                                        preserveScroll: true,
+                                                    })
+                                                }
+                                            >
+                                                Remove
+                                            </Button>
+                                        </TableCell>
+                                    )}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
+            </section>
+
+            <Alert open={confirmingDelete} onClose={setConfirmingDelete}>
+                <AlertTitle>Delete {game.name}?</AlertTitle>
+                <AlertDescription>
+                    This permanently deletes the game along with every player position and game master assignment in it.
+                </AlertDescription>
+                <AlertActions>
+                    <Button plain onClick={() => setConfirmingDelete(false)}>
+                        Cancel
+                    </Button>
+                    <Button color="red" onClick={() => router.delete(`/games/${game.id}`)}>
+                        Delete game
+                    </Button>
+                </AlertActions>
+            </Alert>
+        </AppLayout>
+    );
+}

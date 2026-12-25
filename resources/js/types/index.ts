@@ -32,3 +32,36 @@ export type SharedProps = {
         };
     };
 };
+
+export type PlayerStatus = 'active' | 'inactive';
+
+export type Game = {
+    id: number;
+    name: string;
+    description: string | null;
+    created_by: number;
+    created_at: string;
+    updated_at: string;
+};
+
+export type GameSummary = Game & {
+    active_players_count: number;
+    is_master: boolean;
+    player_status: PlayerStatus | null;
+};
+
+export type GamePlayer = {
+    id: number;
+    user_id: number;
+    name: string;
+    email?: string;
+    status: PlayerStatus;
+    joined_at: string;
+};
+
+export type GameMaster = {
+    id: number;
+    user_id: number;
+    name: string;
+    email?: string;
+};

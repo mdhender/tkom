@@ -1,0 +1,198 @@
+package feature_test
+
+import (
+	"net/url"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+
+	"app/database/factories"
+	"app/models"
+	"app/tests"
+)
+
+func createGame(t *testing.T, client *laraveltest.Client, admin *models.User, name string) models.Game {
+	t.Helper()
+
+	client.ActingAs(admin).Post("/games", url.Values{"name": {name}}).AssertRedirectContains("/games/")
+
+	game, err := model.Query[models.Game]().WhereEq("name", name).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return game
+}
+
+func position(t *testing.T, client *laraveltest.Client, game models.Game, user models.User) models.GamePlayer {
+	t.Helper()
+
+	p, err := model.Query[models.GamePlayer]().
+		WhereEq("game_id", game.ID).
+		WhereEq("user_id", user.ID).
+		First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return p
+}
+
+func TestOnlyAdministratorsCreateAndDeleteGames(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	gm := client.Create(factories.User)
+	game := createGame(t, client, &admin, "Medokh I")
+	client.ActingAs(&admin).Post(client.Route("games.masters.store", &game), url.Values{"email": {gm.Email}})
+
+	client.ActingAs(&gm).Get("/games/create").AssertForbidden()
+	client.ActingAs(&gm).Post("/games", url.Values{"name": {"Rogue Game"}}).AssertForbidden()
+	client.ActingAs(&gm).Delete(client.Route("games.destroy", &game)).AssertForbidden()
+	client.AssertDatabaseMissing("games", db.Values{"name": "Rogue Game"})
+
+	client.ActingAs(&admin).Post("/games", url.Values{"name": {"Medokh I"}}).AssertInvalid("name")
+
+	client.ActingAs(&admin).Delete(client.Route("games.destroy", &game)).AssertRedirect("/games")
+	client.AssertModelMissing(&game)
+}
+
+func TestAccountsHoldOnlyOnePositionPerGame(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	player := client.Create(factories.User)
+	first := createGame(t, client, &admin, "Medokh I")
+	second := createGame(t, client, &admin, "Medokh II")
+
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &first), url.Values{"email": {player.Email}}).
+		AssertRedirectToRoute("games.show", &first)
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &first), url.Values{"email": {player.Email}}).
+		AssertInvalidMessage("email", "already has a position")
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &second), url.Values{"email": {player.Email}}).
+		AssertRedirectToRoute("games.show", &second)
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &first), url.Values{"email": {"nobody@example.com"}}).
+		AssertInvalid("email")
+
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &first), url.Values{"email": {admin.Email}}).
+		AssertRedirectToRoute("games.show", &first)
+
+	count, err := model.Query[models.GamePlayer]().WhereEq("game_id", first.ID).Count(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count != 2 {
+		t.Fatalf("positions in first game = %d, want 2", count)
+	}
+}
+
+func TestGameMastersManageOnlyTheirOwnGames(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	gm := client.Create(factories.User)
+	player := client.Create(factories.User)
+	mine := createGame(t, client, &admin, "Medokh I")
+	other := createGame(t, client, &admin, "Medokh II")
+
+	client.ActingAs(&admin).Post(client.Route("games.masters.store", &mine), url.Values{"email": {gm.Email}}).
+		AssertRedirectToRoute("games.show", &mine)
+
+	client.ActingAs(&gm).Post(client.Route("games.players.store", &mine), url.Values{"email": {player.Email}}).
+		AssertRedirectToRoute("games.show", &mine)
+	client.ActingAs(&gm).Post(client.Route("games.players.store", &mine), url.Values{"email": {gm.Email}}).
+		AssertRedirectToRoute("games.show", &mine)
+	client.ActingAs(&gm).Patch(client.Route("games.show", &mine), url.Values{"name": {"Medokh Prime"}}).
+		AssertRedirectToRoute("games.show", &mine)
+	client.AssertDatabaseHas("games", db.Values{"id": mine.ID, "name": "Medokh Prime"})
+
+	client.ActingAs(&gm).Get(client.Route("games.show", &other)).AssertNotFound()
+	client.ActingAs(&gm).Get(client.Route("games.edit", &other)).AssertNotFound()
+	client.ActingAs(&gm).Post(client.Route("games.players.store", &other), url.Values{"email": {player.Email}}).
+		AssertNotFound()
+
+	client.ActingAs(&gm).Post(client.Route("games.masters.store", &mine), url.Values{"email": {player.Email}}).
+		AssertForbidden()
+	client.ActingAs(&player).Get(client.Route("games.edit", &mine)).AssertForbidden()
+}
+
+func TestQuittingPlayersAreMarkedInactiveNotRemoved(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	gm := client.Create(factories.User)
+	player := client.Create(factories.User)
+	game := createGame(t, client, &admin, "Medokh I")
+	other := createGame(t, client, &admin, "Medokh II")
+	client.ActingAs(&admin).Post(client.Route("games.masters.store", &game), url.Values{"email": {gm.Email}})
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &game), url.Values{"email": {player.Email}})
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &other), url.Values{"email": {player.Email}})
+	pos := position(t, client, game, player)
+	otherPos := position(t, client, other, player)
+
+	client.ActingAs(&player).
+		Patch(client.Route("games.players.update", "game", &game, "player", pos.ID), url.Values{"status": {"inactive"}}).
+		AssertForbidden()
+
+	client.ActingAs(&gm).
+		Patch(client.Route("games.players.update", "game", &game, "player", pos.ID), url.Values{"status": {"inactive"}}).
+		AssertRedirectToRoute("games.show", &game).
+		AssertProp("players.0.status", "inactive")
+	client.AssertDatabaseHas("game_players", db.Values{"id": pos.ID, "status": "inactive"})
+
+	client.ActingAs(&gm).
+		Patch(client.Route("games.players.update", "game", &game, "player", otherPos.ID), url.Values{"status": {"inactive"}}).
+		AssertNotFound()
+	client.AssertDatabaseHas("game_players", db.Values{"id": otherPos.ID, "status": "active"})
+
+	client.ActingAs(&admin).
+		Patch(client.Route("games.players.update", "game", &game, "player", pos.ID), url.Values{"status": {"active"}}).
+		AssertRedirectToRoute("games.show", &game)
+	client.AssertDatabaseHas("game_players", db.Values{"id": pos.ID, "status": "active"})
+
+	client.ActingAs(&player).Get(client.Route("games.show", &game)).
+		AssertOK().
+		AssertProp("players.0.name", player.Name).
+		AssertPropMissing("players.0.email").
+		AssertProp("can.manage", false)
+}
+
+func TestAdministratorsAssignAndRemoveGameMasters(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	otherAdmin := client.Create(factories.User.State(factories.Admin))
+	gm := client.Create(factories.User)
+	game := createGame(t, client, &admin, "Medokh I")
+
+	client.ActingAs(&admin).Post(client.Route("games.masters.store", &game), url.Values{"email": {otherAdmin.Email}}).
+		AssertInvalid("email")
+	client.ActingAs(&admin).Post(client.Route("games.masters.store", &game), url.Values{"email": {gm.Email}})
+	client.ActingAs(&admin).Post(client.Route("games.masters.store", &game), url.Values{"email": {gm.Email}}).
+		AssertInvalidMessage("email", "already a game master")
+
+	master, err := model.Query[models.GameMaster]().WhereEq("user_id", gm.ID).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&gm).Delete(client.Route("games.masters.destroy", "game", &game, "master", master.ID)).AssertForbidden()
+	client.ActingAs(&admin).Delete(client.Route("games.masters.destroy", "game", &game, "master", master.ID)).
+		AssertRedirectToRoute("games.show", &game)
+	client.AssertModelMissing(&master)
+	client.ActingAs(&gm).Get(client.Route("games.show", &game)).AssertNotFound()
+}
+
+func TestGamesListShowsOnlyGamesTheAccountBelongsTo(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	player := client.Create(factories.User)
+	createGame(t, client, &admin, "Alpha")
+	beta := createGame(t, client, &admin, "Beta")
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &beta), url.Values{"email": {player.Email}})
+
+	client.ActingAs(&admin).Get("/games").AssertPropCount("games", 2)
+	client.ActingAs(&player).Get("/games").
+		AssertPropCount("games", 1).
+		AssertProp("games.0.name", "Beta").
+		AssertProp("games.0.player_status", "active").
+		AssertProp("games.0.is_master", false).
+		AssertProp("games.0.active_players_count", 1)
+}
