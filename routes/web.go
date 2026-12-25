@@ -17,6 +17,7 @@ import (
 	"app/handlers/invitationexpirations"
 	"app/handlers/invitations"
 	"app/handlers/sessions"
+	"app/handlers/userroles"
 	"app/handlers/users"
 	"app/handlers/welcome"
 )
@@ -54,6 +55,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Get("/admin/users", users.Index).Name("admin.users.index")
 		route.Post("/admin/users/{user}/impersonation", impersonations.Store).Name("admin.users.impersonation.store")
+		route.Patch("/admin/users/{user}/role", userroles.Update).Name("admin.users.role.update")
 
 		route.Get("/admin/invitations", invitations.Index).Name("admin.invitations.index")
 		route.Post("/admin/invitations", invitations.Store)

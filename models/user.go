@@ -48,6 +48,19 @@ func ManageUsers() auth.Ability[User] {
 	}
 }
 
+type Role string
+
+const (
+	RoleMember        Role = "member"
+	RoleAdministrator Role = "administrator"
+)
+
+func ChangeRole(target *User) auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		return auth.Allow(user != nil && user.IsAdmin && user.ID != target.ID)
+	}
+}
+
 func ImpersonateUser(target *User) auth.Ability[User] {
 	return func(_ context.Context, user *User) error {
 		return auth.Allow(user != nil && user.IsAdmin && !target.IsAdmin)
