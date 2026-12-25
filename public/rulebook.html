@@ -74,6 +74,17 @@
       font-style: italic;
       color: var(--color-accent);
       text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-link-desktop {
+      display: none;
+    }
+
+    @media (min-width: 40rem) {
+      .nav-link-desktop {
+        display: inline;
+      }
     }
 
     .site-brand:hover {
@@ -91,6 +102,7 @@
       font-weight: 500;
       color: var(--color-muted);
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .nav-link:hover {
@@ -464,16 +476,274 @@
         overflow: visible;
       }
     }
+
+    /* Sticky top bar */
+    .site-nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--color-border-soft);
+    }
+
+    .site-nav {
+      padding: 0.9rem 1.5rem;
+    }
+
+    h2,
+    h3,
+    caption,
+    #contents {
+      scroll-margin-top: 5rem;
+    }
+
+    /* Page layout: optional sticky section rail on wide viewports */
+    .doc-layout {
+      max-width: 90rem;
+      margin: 0 auto;
+    }
+
+    .section-rail {
+      display: none;
+    }
+
+    @media (min-width: 78rem) {
+      .doc-layout {
+        display: grid;
+        grid-template-columns: 15.5rem minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+        padding-left: 1.5rem;
+      }
+
+      .section-rail {
+        display: block;
+        position: sticky;
+        top: 4.5rem;
+        max-height: calc(100dvh - 5.5rem);
+        overflow-y: auto;
+        padding: 1.75rem 1rem 2rem 0;
+        border-right: 1px solid var(--color-border-soft);
+      }
+
+      .rail-group + .rail-group {
+        margin-top: 1.25rem;
+      }
+
+      .rail-heading {
+        margin: 0 0 0.4rem;
+        padding-left: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--color-subtle);
+      }
+
+      .section-rail ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .section-rail li {
+        margin: 0;
+      }
+
+      .section-rail a {
+        display: block;
+        padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+        border-left: 2px solid transparent;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        color: var(--color-muted);
+        text-decoration: none;
+        transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .section-rail a:hover {
+        color: var(--color-accent);
+        border-left-color: var(--color-accent-rule);
+      }
+
+      .section-rail a[aria-current='location'] {
+        color: var(--color-accent);
+        font-weight: 600;
+        border-left-color: var(--color-accent);
+        background-color: var(--color-accent-tint);
+      }
+    }
+
+    /* In-page Table of Contents */
+    .toc {
+      max-width: 64rem;
+      margin: 0 auto 3rem;
+      padding: 1.75rem 1.5rem;
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+      background-color: rgba(30, 58, 138, 0.02);
+    }
+
+    .toc-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .toc-header h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1.75rem;
+    }
+
+    .toc-jump {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 48rem) {
+      .toc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+      }
+    }
+
+    .toc-col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .toc-group {
+      border-left: 2px solid var(--color-accent-rule);
+      padding-left: 1rem;
+    }
+
+    .toc-group h3 {
+      margin: 0 0 0.65rem;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--color-accent);
+    }
+
+    .toc-group ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-group > ul > li {
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .toc-group > ul > li > a {
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--color-ink);
+    }
+
+    .toc-group > ul > li > a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+
+    .toc-count {
+      margin-left: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--color-subtle);
+    }
+
+    .toc-sub {
+      margin-top: 0.2rem;
+      margin-bottom: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 1px solid var(--color-border-soft);
+    }
+
+    .toc-sub li {
+      margin-bottom: 0.15rem;
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+
+    .toc-sub a {
+      color: var(--color-muted);
+      text-decoration: none;
+    }
+
+    .toc-sub a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+
+    /* Per-section order code quick-jump chips */
+    .order-chips {
+      max-width: 46rem;
+      margin: 0.25rem auto 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .order-chips a {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--color-accent-rule);
+      border-radius: 0.375rem;
+      background-color: var(--color-accent-tint);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--color-accent);
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .order-chips a:hover {
+      border-color: var(--color-accent);
+      background-color: rgba(30, 58, 138, 0.12);
+    }
+
+    @media print {
+      .site-nav-wrap,
+      .section-rail,
+      .order-chips {
+        display: none;
+      }
+
+      .doc-layout {
+        display: block;
+      }
+    }
   </style>
 </head>
 <body>
-  <nav class="site-nav" aria-label="Site navigation">
-    <a href="/" class="site-brand">The Keys of Medokh</a>
-    <div class="site-nav-links">
-      <a href="#order-summary" class="nav-link">Order Summary</a>
-      <a href="/" class="nav-button">Home</a>
-    </div>
-  </nav>
+  <div class="site-nav-wrap">
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/" class="site-brand">The Keys of Medokh</a>
+      <div class="site-nav-links">
+        <a href="#contents" class="nav-link">Contents</a>
+        <a href="#order-summary" class="nav-link nav-link-desktop">Order Summary</a>
+        <a href="/" class="nav-button">Home</a>
+      </div>
+    </nav>
+  </div>
 
   <header class="doc-header">
     <h1>THE KEYS OF MEDOKH</h1>
@@ -481,8 +751,213 @@
     <p class="tagline"><strong>Welcome to The Keys of Medokh, brought to you by Dynamic Games</strong></p>
   </header>
 
+  <div class="doc-layout">
+    <aside class="section-rail" aria-label="Section navigation">
+      <nav aria-label="Chapters and reference tables">
+        <div class="rail-group">
+          <p class="rail-heading">Campaign</p>
+          <ul>
+            <li><a href="#a-brief-history">A brief history</a></li>
+            <li><a href="#campaign-background-in-brief">Campaign Background in brief</a></li>
+            <li><a href="#campaign-overview">Campaign Overview</a></li>
+            <li><a href="#tribal-government">Tribal Government</a></li>
+            <li><a href="#game-mechanics">Game Mechanics</a></li>
+            <li><a href="#the-campaign-world">The Campaign World</a></li>
+          </ul>
+        </div>
+        <div class="rail-group">
+          <p class="rail-heading">Rules</p>
+          <ul>
+            <li><a href="#moving-armies">Moving Armies</a></li>
+            <li><a href="#military-forces">Military Forces</a></li>
+            <li><a href="#influence-with-computer-controlled-tribes">Influence with Computer-Controlled Tribes</a></li>
+            <li><a href="#settlements">Settlements</a></li>
+            <li><a href="#specialist-individuals">Specialist Individuals</a></li>
+            <li><a href="#ruin-exploration">Ruin Exploration</a></li>
+            <li><a href="#the-champions-league">The Champions League</a></li>
+            <li><a href="#manuscripts-of-knowledge">Manuscripts of Knowledge</a></li>
+          </ul>
+        </div>
+        <div class="rail-group">
+          <p class="rail-heading">Orders</p>
+          <ul>
+            <li><a href="#miscellaneous-orders">Miscellaneous Orders</a></li>
+            <li><a href="#economic-orders">Economic Orders</a></li>
+            <li><a href="#domestic-orders">Domestic Orders</a></li>
+            <li><a href="#religious-magic-orders">Religious/Magic Orders</a></li>
+            <li><a href="#individuals-orders">Individuals&#x27; Orders</a></li>
+            <li><a href="#military-orders">Military Orders</a></li>
+          </ul>
+        </div>
+        <div class="rail-group">
+          <p class="rail-heading">Tables</p>
+          <ul>
+            <li><a href="#order-summary">Order Summary</a></li>
+            <li><a href="#tribal-names">Tribal Names</a></li>
+            <li><a href="#construction-costs">Construction Costs</a></li>
+            <li><a href="#map-areas">Map Areas</a></li>
+            <li><a href="#tribal-starting-locations">Tribal Starting Locations</a></li>
+            <li><a href="#god-names">God Names</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
   <main>
-    <h2>A brief history.</h2>
+    <nav id="contents" class="toc" aria-label="Table of contents">
+      <div class="toc-header">
+        <h2>Contents</h2>
+        <a href="#order-summary" class="toc-jump">Jump to Order Summary &rarr;</a>
+      </div>
+      <div class="toc-grid">
+        <div class="toc-group">
+          <h3>Campaign &amp; Basics</h3>
+          <ul>
+            <li>
+              <a href="#a-brief-history">A brief history</a>
+            </li>
+            <li>
+              <a href="#campaign-background-in-brief">Campaign Background in brief</a>
+            </li>
+            <li>
+              <a href="#campaign-overview">Campaign Overview</a>
+              <ul class="toc-sub">
+                <li><a href="#basic-campaign-features-an-overview">Basic Campaign Features - an overview</a></li>
+                <li><a href="#military-forces-overview">Military Forces Overview</a></li>
+                <li><a href="#individuals-overview">Individuals Overview</a></li>
+                <li><a href="#tribal-lore">Tribal Lores</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#tribal-government">Tribal Government</a>
+            </li>
+            <li>
+              <a href="#game-mechanics">Game Mechanics</a>
+            </li>
+            <li>
+              <a href="#the-campaign-world">The Campaign World</a>
+            </li>
+          </ul>
+        </div>
+        <div class="toc-group">
+          <h3>Rules &amp; Mechanics</h3>
+          <ul>
+            <li>
+              <a href="#moving-armies">Moving Armies</a>
+              <ul class="toc-sub">
+                <li><a href="#lines-of-supply">Lines of Supply</a></li>
+                <li><a href="#army-scout-reports">Army Scout Reports</a></li>
+                <li><a href="#cautious-march">Cautious March</a></li>
+                <li><a href="#forced-march">Forced March</a></li>
+                <li><a href="#pursuit-march">Pursuit March</a></li>
+                <li><a href="#trackers-with-armies">Trackers with Armies</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#military-forces">Military Forces</a>
+              <ul class="toc-sub">
+                <li><a href="#guard-regiments">Guard Regiments</a></li>
+                <li><a href="#garrison">Garrison</a></li>
+                <li><a href="#field-regiments-armies">Field Regiments (armies)</a></li>
+                <li><a href="#troop-ratings">Troop Ratings</a></li>
+                <li><a href="#regiment-morale">Regiment Morale</a></li>
+                <li><a href="#regiment-experience">Regiment Experience</a></li>
+                <li><a href="#military-lore">Military Lore</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#influence-with-computer-controlled-tribes">Influence with Computer-Controlled Tribes</a>
+              <ul class="toc-sub">
+                <li><a href="#influence-conclusion-and-notes">Influence Conclusion and Notes</a></li>
+                <li><a href="#influence-diplomacy-and-government-types">Influence/Diplomacy &amp; Government Types</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#settlements">Settlements</a>
+              <ul class="toc-sub">
+                <li><a href="#towns">Towns</a></li>
+                <li><a href="#cities">Cities</a></li>
+                <li><a href="#military-fortifications">Military Fortifications</a></li>
+                <li><a href="#shrines">Shrines</a></li>
+                <li><a href="#gem-mines">Gem Mines</a></li>
+                <li><a href="#wizard-s-towers">Wizard&#x27;s Towers</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#specialist-individuals">Specialist Individuals</a>
+              <ul class="toc-sub">
+                <li><a href="#individuals-in-new-campaigns">Individuals in New Campaigns</a></li>
+                <li><a href="#using-individuals">Using Individuals</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#ruin-exploration">Ruin Exploration</a>
+              <ul class="toc-sub">
+                <li><a href="#army-exploration">Army Exploration</a></li>
+                <li><a href="#party-exploration">Party Exploration</a></li>
+                <li><a href="#the-importance-of-ruins">The Importance of Ruins</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#the-champions-league">The Champions League</a>
+              <ul class="toc-sub">
+                <li><a href="#challenge-bouts">Challenge Bouts</a></li>
+                <li><a href="#understanding-the-league-table">Understanding the League Table</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#manuscripts-of-knowledge">Manuscripts of Knowledge</a>
+            </li>
+          </ul>
+        </div>
+        <div class="toc-col-stack">
+        <div class="toc-group">
+          <h3>Orders</h3>
+          <ul>
+            <li>
+              <a href="#miscellaneous-orders">Miscellaneous Orders</a>
+              <ul class="toc-sub">
+                <li><a href="#orders-key">Orders Key</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#economic-orders">Economic Orders</a>
+              <span class="toc-count">7 orders</span>
+            </li>
+            <li>
+              <a href="#domestic-orders">Domestic Orders</a>
+              <span class="toc-count">18 orders</span>
+            </li>
+            <li>
+              <a href="#religious-magic-orders">Religious/Magic Orders</a>
+              <span class="toc-count">3 orders</span>
+            </li>
+            <li>
+              <a href="#individuals-orders">Individuals&#x27; Orders</a>
+              <span class="toc-count">9 orders</span>
+            </li>
+            <li>
+              <a href="#military-orders">Military Orders</a>
+              <span class="toc-count">28 orders</span>
+            </li>
+          </ul>
+        </div>
+        <div class="toc-group">
+          <h3>Reference Tables</h3>
+          <ul>
+            <li><a href="#order-summary">Order Summary</a></li>
+            <li><a href="#tribal-names">Tribal Names</a></li>
+            <li><a href="#construction-costs">Construction Costs</a></li>
+            <li><a href="#map-areas">Map Areas</a></li>
+            <li><a href="#tribal-starting-locations">Tribal Starting Locations</a></li>
+            <li><a href="#god-names">God Names</a></li>
+          </ul>
+        </div>
+        </div>
+      </div>
+    </nav>
+
+    <h2 id="a-brief-history">A brief history.</h2>
 
     <p>Dynamic Games (Peter Read) purchased KoM from Alan Middleton in 1996. It was to be a joint venture with each of us participating. I have had no contact with Alan for over 3 years and consequently, the improvement and completion of the game has been slow.</p>
 
@@ -492,7 +967,7 @@
 
     <p>This document is the unofficial incomplete rule book. It was typed in by a lady who knows nothing about the game and converted to html by someone who has very little time and even less expertise. There is no 'Master Compendium'. What you see is what we have, apart from the 'rule sheets' that are published occasionally and any changes we make to the doco. This doco contains more lies than truths. If something sounds too good to be true, it is too good to be true! It will lead you astray more often than the devil himself. If the book says it can be done, chances are it can't be done.</p>
 
-    <h2>Campaign Background in brief</h2>
+    <h2 id="campaign-background-in-brief">Campaign Background in brief</h2>
 
     <p>Medokh was greatest of the Elder Gods before Mazdrak of the One Eye, Lord of the Netherworld, cast Him from the Hall of the Gods with the aid of the terrible Orb of Eternal Night. Then did Mazdrak and His Lords of Chaos descend upon Medokh's World and lay it to waste, scattering Medokh's faithful disciples, the Lesser Gods, and slaughtering His people during the Great Wars of Chaos which then ensued and continued to rage over the next five centuries.</p>
 
@@ -506,7 +981,7 @@
 
     <p>The new races to the land are immune to the effects of Elder Magiks and cannot be harmed directly by such, unlike the Lesser Gods or any other entity which existed before the Great Wars. These new races were created for the purpose of seeking out and destroying the hidden Keys of Power, in order that Holy Medokh might be freed to once again combat Chaos and regain His rightful place in the Hall of the Gods.</p>
 
-    <h2>Campaign Overview</h2>
+    <h2 id="campaign-overview">Campaign Overview</h2>
 
     <p>You are Warlord of one of the many scattered tribes of the new races, either Humans, Elves, Dwarves, Orcs, Kobolds or Halflings (Hobbits) - a race of your choosing. There are seven tribes of each of the six player-controlled races, 42 tribes/players in total, though Medokh's World is populated with many other (computer-controlled) ancient races and creatures.</p>
 
@@ -540,7 +1015,7 @@
 
     <p>The fate of Medokh's World could well be in your hands alone.</p>
 
-    <h3>Basic Campaign Features - an overview</h3>
+    <h3 id="basic-campaign-features-an-overview">Basic Campaign Features - an overview</h3>
 
     <p>
       A player's tribe is made up of a number of different types of settlement, each with a specific purpose in mind. These are as follows:<br>
@@ -559,7 +1034,7 @@
 
     <p><b>WIZARD'S TOWERS</b> are also very similar to military Fortifications (indeed, ordinary Fortifications may be 'converted' to such by a skilled Sorcerer), and are also difficult to tell apart except at close range. Wizard's Towers are used for Spell Research when Shrines are not a practical option. They also afford much better protection against magical attacks than any other type of settlement (at a price) and are therefore ideal for housing valuable individuals. Wizard's Towers may be captured by siege, but you cannot build your own until you employ a Loremaster, Magician or Sorcerer.</p>
 
-    <h3>MILITARY FORCES OVERVIEW:</h3>
+    <h3 id="military-forces-overview">MILITARY FORCES OVERVIEW:</h3>
 
     <p>
       A tribe's military forces may consist of several different types of troops, and will doubtless encounter even stranger types, as follows:<br>
@@ -586,7 +1061,7 @@
 
     <p><b>THE BABULSKA</b> are said to be the most prolific race in the land, but these fierce nomads never stay in one place long enough for anybody to actually count them! Nevertheless, it is generally agreed that there are more Babulska wandering the land than there are fleas on an Orc's posterior.</p>
 
-    <h3><b>INDIVIDUALS OVERVIEW</b></h3>
+    <h3 id="individuals-overview"><b>INDIVIDUALS OVERVIEW</b></h3>
 
     <p>In addition to settlements and armies, the third powerful arm of any Medokh tribe is in the form of skilled Individuals. Usually these offer their services to the highest bidder on the Malkahai-operated Open Market, but sometimes they are newly-trained members of your own tribe who prefer to work for yourself rather than offer their services to the highest bidder (or pay the exhorbitant Malkahai commission for using the Open Market!).</p>
 
@@ -626,7 +1101,7 @@
 
     <p>. MOKs may also be found by chance, such as by a party of Adventurers exploring the ancient ruins of the land.</p>
 
-    <h2>TRIBAL GOVERNMENT:</h2>
+    <h2 id="tribal-government">TRIBAL GOVERNMENT:</h2>
 
     <p>The Warlord of a tribe must also choose what form of Government he or she intends to lead, choosing between Republic, Monarchy and Despot as follows:</p>
 
@@ -642,7 +1117,7 @@
 
     <p>There are of course more advantages and disadvantages concerning your choice of Government type, but we have outlined the major ones here to give a feel for the sort of real-life decisions you're forced to make as a Warlord in The Keys of Medokh. Note that Orcs and Kobolds make the best Despots, Elves and Hobbits make the best Republics, and Dwarves and Humans make the best Monarchies. In all cases this reduces the disadvantages associated with a particular Government type if it's the one most suitable to your race.</p>
 
-    <h2>GAME MECHANICS</h2>
+    <h2 id="game-mechanics">GAME MECHANICS</h2>
 
     <p>TKoM utilises relatively simple mechanics for both submitting Orders and as regards the contents of the Turn. Orders are submitted on an A4-size ORDER SHEET, which is split into three separate sections: the first section, at the top, is for filling in your personal details; the main section has spaces for up to forty Miscellaneous (or Special Miscellaneous) orders; and the final section has spaces for entering the movement orders of up to thirty armies. At no time may any player submit more orders than a single Order Sheet permits.</p>
 
@@ -660,7 +1135,7 @@
 
     <p>Having decided which army will move, and having entered its ID number in the first parameter of the first/next available blank Order space, you than have spaces for entering up to twelve consecutive movement orders. Rarely will any army be able to use all twelve, but most of the time most armies will manage to use at least half of these. The exact factors for you to take into consideration in determining the movement ranges of your armies(allowing for race type and preferences, terrain types, morale, fatigue and other, less usual factors), are covered in depth later in this document, so for now we will concentrate on the world map over which these armies will actually roam.</p>
 
-    <h2>THE CAMPAIGN WORLD</h2>
+    <h2 id="the-campaign-world">THE CAMPAIGN WORLD</h2>
 
     <p>Medokh's World is divided into 100 named Regions, and all are approximately equal in shape and size. If you look at your starting map this will give you some idea of the dimensions of a Region, and also of how it is divded into 100 separate areas in a 10 x 10 format. These areas are really individual movement zones, but for the sake of simplicity we shall call them hexes.</p>
 
@@ -672,7 +1147,7 @@
 
     <p>Looking at your starting map, it doesn't take a genius to soon figure out that armies cannot therefore move directly east or west, since movement can only be made in six directions from any hex, not eight as with a square grid map. The disadvantage of SQUARED maps is that moving diagonally one can actually move, in real terms, exactly 50% further than if moving horizontally or vertically the same number of squares! Rather than confuse things further by bringing in a rule about reduced movement when moving diagonally through squares, Medokh's World has been programmed in hexes simply because movement is equal whatever direction you choose to travel (and despite the fact that programming hexes is much more complicated in every respect!).</p>
 
-    <h3>MOVING ARMIES</h3>
+    <h2 id="moving-armies">MOVING ARMIES</h2>
 
     <p>Actually moving armies in TKoM is relatively simple, based as it is on the six directions of movement permitted by Medokh's hexagonal-overlay map. However, please be sure to follow these instructions carefully or your armies may very well wander off into the moddle of Medokh-knows-where.</p>
 
@@ -715,13 +1190,13 @@
 
     <p>Note also that if the Army in question is HUGE in comparison to the nearby rivals, it is possible the commander may take the risk of being outflanked and move into the 'Between' hex anyway. Racial traits are also taken into consideration (eg. Dwarves being notoriously prudent, Orcs being notoriously stupid). HOWEVER, under no circumstances should a 'Between' move be expected to occur at any time - two different commanders in identical situations will often make entirely different decisions, and you have no control over this situation.</p>
 
-    <h3>LINES OF SUPPLY</h3>
+    <h3 id="lines-of-supply">LINES OF SUPPLY</h3>
 
     <p>When marching armies into unknown territory you should bear in mind that in their wake is a vulnerable Line of Supply, traced roughly from the nearest controlled Town or City, and using the presence of controlled forts and armies (including all mutually-allied settlements &amp; armies) as protected focal points on the supply route. Along this route travels the army's food, spare equipment, and extra ammunition such as arrows and javelins. Small armies of only a few regiments in size are able to forage for food as they march so are not too vulnerable, but a larger army may suffer noticeably should its Supply Lines be severed by enemy forces: this is the basis of the 'Between' Rule mentioned above, which effectively prevents the commander from knowingly making the mistake of penetrating too deeply into enemy territory.</p>
 
     <p>If an army has its supplies hampered by enemy forces at any time, then the commander will make you aware of this fact, repeating it on every turn that the situation continues. The army would then need to manoeuvre to a position where fresh supplies may reach it unmolested by the enemy. An army always carries a surplus of supplies for such an eventuality but this will not last more than a couple of months (turns): if the situation contiunues it will experience a steep drop in morale as the troops begin to starve, and shortly after desertions will begin to occur (both dead and alive).</p>
 
-    <h3>ARMY SCOUT REPORTS</h3>
+    <h3 id="army-scout-reports">ARMY SCOUT REPORTS</h3>
 
     <p>Every moving army produces an Army March Report for your information. This will include a graphic map showing everything that the army scouts have detected up to forty leagues (4 hexes) in all directions. Beneath the map will be printed the Scouts' detailed reports of everything spotted, but it's important to remember tha they won't always see everything! (And - it follows - won't always be seen by other armies either: the scouts will tell you when they haven't been spotted by an enemy that they themselves have seen.</p>
 
@@ -729,7 +1204,7 @@
 
     <p><b>COMBAT NOTE:</b> An Army not spotted by an enemy force but large enough to attack if would, in doing so, have a very good chance of mounting an AMBUSH. An Ambush occurs automatically in combat situations if the attacking army is not spotted until the last minute: if successful, the first round of combat is extremely one-sided, with virtually no casualties being taken by the attacker. The resulting losses for the defender, combined with the 'shock' value of the ambush itself, is often sufficient to cause a poorly-trained army to break and rout without putting up much more of a fight. Note that dense terrain, high army skill in that terrain, the presence of Trackers, and even the use of magic, can all be used to make Ambushes much more likely even with fairly large armies. As is a 'Cautious March'.</p>
 
-    <h3>CAUTIOUS MARCH:</h3>
+    <h3 id="cautious-march">CAUTIOUS MARCH:</h3>
 
     <p>In addition to normal army movement there are a number of different options available for situations where ordinary movement would not be ideal, the first of which is termed a Cautious March.</p>
 
@@ -743,7 +1218,7 @@
 
     <p>Cautious March is also less tiring for an army than is normal movement, and could prove especially useful in any resulting combat as it is much more likely to result in an AMBUSH of any hostile forces encountered.</p>
 
-    <h3>FORCED MARCH:</h3>
+    <h3 id="forced-march">FORCED MARCH:</h3>
 
     <p>
       Opposite to the "Cautious March", a "Forced March" is ordered using a number "9" in the first movement parameter, with the normal movement directions following this. For example, if you wished Army 3 to march north speedily the command might be something like this:<br>
@@ -751,7 +1226,7 @@
       A Forced March increases an army's available Movement Points by 50%, rounded to the nearest whole, but both reduces its scouting ability and makes it significantly more east to spot by rival scouts in the area. Similarly, an army on Forced March is much more likely to run into an AMBUSH if enemy forces are encountered unexpectedly, particularly if the latter are on a "Cautious March"! Unfortunately, a Forced March also increases an army's fatigue considerably, increasingly so if used on successive turns without a break: you have been warned.
     </p>
 
-    <h3>PURSUIT MARCH:</h3>
+    <h3 id="pursuit-march">PURSUIT MARCH:</h3>
 
     <p>A Pursuit March is similar to a Forced March in that the army will have 50% more Movement Points available, and will suffer from increased fatigue if used on successive turns without a break, but there the similarity with all other forms of movement ends.</p>
 
@@ -771,11 +1246,11 @@
 
     <p>Although this cannot be ordered as such, under the TKoM combat rules an army which has been defeated but survives is classed as ROUTING on the following turn, and possible for more than one turn if the defeat was particularly severe and/or morale is really low. Expect desertions! Normal movement orders may be given (though Forced March is probably recommended!), and the army will have a head start to try to avoid pursuit - ie. all ROUTING armies move first, before any other armies that turn. A ROUTING army is unlikely to initiate an attack on that turn, unless it ends its movement in a safe place and with a juicy, much-weaker target nearby. R &amp; R would be recommended as soon as possible .</p>
 
-    <h3>TRACKERS WITH ARMIES:</h3>
+    <h3 id="trackers-with-armies">TRACKERS WITH ARMIES:</h3>
 
     <p>An Army's speed (among other things) can be as much as doubled by the presence of the skilled Individuals known as Trackers, which have the effect of HALVING the Movement Points Cost for an army if marching through relevant Terrain, but to a minimum of 2 points cost per hex transversed. Note that a "Master Ranger" is an expert Tracker in ALL SIX of the common terrain types.</p>
 
-    <h3>MILITARY FORCES</h3>
+    <h2 id="military-forces">MILITARY FORCES</h2>
 
     <p>Military Forces in TKoM are formed of basic units known as Companies, of which there are ten to a Regiment. Companies are only ever referred to during an Expanded Battle or Siege Report (used in calculating and describing blow-by-blow losses), however, and the smallest unit that you as a player will refer to is the Regiment. TKoM is a STRATEGIC - not tactical - wargame, and with several hundred soldiers to a Regiment, individual troop types would be superfluous to the game system and, indeed, would in actual fact unbalance the movement rules to no great advantage. A "Regiment" may therefore be considered to include perhaps a variety of troop types, depending on its race, with the vast majority of warriors marching to war on foot - except among the Human "Horseclans" of the plains and some elite Elven noblemen, perhaps? - and bearing largely traditional mediaeval weapons such as the bow and sword, spear and mace.</p>
 
@@ -783,7 +1258,7 @@
 
     <p>A regular army cannot exist without a population to defend: without a population to feed, clothe and arm it; or without a population from which recruits may be drawn. A strong tribe numerically means a strong army in every sense. As much as it may go against the grain, therefore, the best way to achieve and maintain a powerful, loyal army is to first ensure that you have a powerful and loyal populace, and then the one will take care of the other. Such is the first lesson of Kings, and the first failing of fools who would be Kings.</p>
 
-    <h3>GUARD REGIMENTS:</h3>
+    <h3 id="guard-regiments">GUARD REGIMENTS:</h3>
 
     <p>In Medokh the base military regiment from which all troops are initially drawn is the part-time peasant militia regiment of the Town Guard. Often poorly-equipped and ill-trained, Town (or City) Guard regiments are raised automatically as and when the Town Elders feel there is need for greater protection, and providing there are sufficient volunteers of course. Low Town morale may significantly reduce the number of volunteers coming forward on a regular basis, though in times of urgent LOCAL need (eg. the threat or actuality of their own or a nearby settlement coming under siege), the Town Elders will automatically decree that emergency action be taken; in the form of attempting to raise mor Guard regiments to bolster defences.</p>
 
@@ -795,7 +1270,7 @@
 
     <p>It should be noted, however, that there is a physical limitation as to the percentage of any population who are both able and willing to volunteer for a Guardsman's lot, a 'well' of potential recruits if you like. Should you dip into the well too often or take more than it wishes to give, you may find that the well soon dries up. In practical terms, and without the dreadful puns, the lower you push the level of guards-to-population ratio, the longer it will take for it to recover. Flatten it completely and it will have serious difficulty in getting off the ground again.</p>
 
-    <h3>GARRISON</h3>
+    <h3 id="garrison">GARRISON</h3>
 
     <p>In order to "call up" militia Guard regiments into the regular army, and therefore be placed directly under the Warlord's command, you will need to perform the "Muster Regiments" Order - with reference to the Town or City from which they will be drawn - as described later in this booklet under the chapter on Miscellaneous Orders. Such regiments will then become Garrison regiments at that Town or City and automatically undergo rudimentary training to become full-time professional soldiers. Garrison units may be given orders directly, unlike the Town or City Guard, but not receive full-time pay (as per Race Card) and will also require rations and some replacement equipment every turn. They may be transferred to armies, new or existing ones, located at the start of the Turn at or adjoining the Town or City where the Garrison are based.</p>
 
@@ -805,7 +1280,7 @@
 
     <p>Regiments transferred from Armies into Fortifications or Shrines will revert to being Garrison units also, and are treated in every respect as if they were Garrisoning a Town or City.</p>
 
-    <h3>FIELD REGIMENTS (ARMIES)</h3>
+    <h3 id="field-regiments-armies">FIELD REGIMENTS (ARMIES)</h3>
 
     <p>Field regiments are simply Garrison regiments which have been transferred from their cozy barracks into mobile field camps (Armies), for one reason or another.</p>
 
@@ -819,7 +1294,7 @@
 
     <p>Field regiments will also require rations and some replacement equipment each Turn, as for Carrison regiments. The exact figures for your race may be found under the heading "Troop Maintenance" on the Race Reference card. In addition, see also the section entitled "Army Maintenance" beneath "Troop Maintenance".</p>
 
-    <h3>TROOP RATINGS</h3>
+    <h3 id="troop-ratings">TROOP RATINGS</h3>
 
     <p>Regiments controlled by the Warlord - Garrison and Field regiments - each have ratings which in various ways combine to determine the effectiveness of such troops during movement, scouting and, of course, combat. These are Morale, Experience, Lore and Leadership, for which all Garrison and Field regiments will have a rating, as described in full later in this chapter.</p>
 
@@ -829,7 +1304,7 @@
 
     <p>All regiment factors, not just morale, are averaged in identical fashion whenever regiments are transferred between different locations. Thus you must be careful not to "water down" your veteran troops by transferring in poorer regiments to that particular Army or Garrison, unless of course your intention is to produce just such a larged, better-averaged force.</p>
 
-    <h3><b>REGIMENT MORALE</b></h3>
+    <h3 id="regiment-morale"><b>REGIMENT MORALE</b></h3>
 
     <p>Morale is the single most important factor to take into consideration at all times. You will never know any regiment's exact ratings, however, since on your Turn Results the Garrison and Army officers will report in words of course.</p>
 
@@ -837,7 +1312,7 @@
 
     <p>Morale is by far the most crucial factor in combat, since no matter how powerful, numerous, experienced or well-equipped an army is, if it doesn't have the WILL for a good scrap it won't stay in one piece long enough to bring its advantages to bear.</p>
 
-    <h3>REGIMENT EXPERIENCE</h3>
+    <h3 id="regiment-experience">REGIMENT EXPERIENCE</h3>
 
     <p>A regiment's Experience, or SKILL, is simply its efficiency in combat. An Experience of Nil is a regiment with rudimentary training in the martial arts, but one that has neither battle experience nor has undergone further training.</p>
 
@@ -847,7 +1322,7 @@
 
     <p>In general, the more experienced a regiment is, the better will its morale hold up in tight situations. And never more so than on the battlefield.</p>
 
-    <h3>MILITARY LORE</h3>
+    <h3 id="military-lore">MILITARY LORE</h3>
 
     <p>Practical Military Lore is quite simply the quality and effectiveness of the weapons, armour and miscellaneous equipment used by regiments, and the troops' knowledge and application of this equipment. For simplicity in comparing the Lore ratings of different regiments to see where improvements are most required, this rating will be shown as a simple number (0-100) for all Garrisons and Armies.</p>
 
@@ -911,7 +1386,7 @@
 
     <p>Unfortunately, the Crowns sent to another tribe to influence them will of course end up in their Warlord's Treasury, but rest assured that even if this was all spent in Mass Propaganda to reduce the Influence it has just gained for you, it would only HALVE it on average, so the rival Warlord would need to spend an equal(ish) amount of his own money in order to totally eliminate the effect of your transfer. It is not only a question of can they afford to keep doing this as long as you can, because the effect of Influence gains by Transfers and Mass Propaganda Orders is modified by the number and skill of Orator Individuals lending their talents to the Order, and this can make all the difference.</p>
 
-    <h2>INFLUENCE WITH COMPUTER-CONTROLLED TRIBES:</h2>
+    <h2 id="influence-with-computer-controlled-tribes">INFLUENCE WITH COMPUTER-CONTROLLED TRIBES:</h2>
 
     <p>So much for the Player-versus-Player tribal propaganda, how does this affect computer-controlled tribes? This depends entirely on what type of computer-controlled tribe you have Influence with, as follows:</p>
 
@@ -923,7 +1398,7 @@
 
     <p><b>d) DROPOUT NPC TRIBES</b>: And finally, these are the ex-player tribes (1-42) which have reverted to being computer-controlled at some time in the game. Influence here is aimed at gaining allies, pure and simple, as Dropouts are staunchly loyal to their trusted allies and will always be ready to pitch into your enemies with far more gusto than the original player would have been inclined to. They will expect Alliances to be mutual, however, so you will need to convince your own people of the wisdom of this - through Mass Propaganda in the Dropout's favour - before declaring your Alliance in return. Note that Influence with tribal populations if not altered by a player dropping a position: the people of that tribe will still remember their friends and enemies.</p>
 
-    <h3>INFLUENCE CONCLUSION AND NOTES:</h3>
+    <h3 id="influence-conclusion-and-notes">INFLUENCE CONCLUSION AND NOTES:</h3>
 
     <p>1. Don't worry too much if you cannot grasp the Influence system straight away. Take your time, and in the meanwhile if anybody transfers you cash, spend double this amount with [MP] [Their Tribe No.] [102] [Amount] and it will significantly reduce or totally remove the Influence that their transfer gained with your tribe.</p>
 
@@ -931,7 +1406,7 @@
 
     <p>3. Cost of MP Order or influencing another tribe from 0 to + or -20% Influence is not a great amount early in the game. Use it early on (Turn 2+) to gain valuable influence with Mercenary &amp; Independent tribes.</p>
 
-    <h3>INFLUENCE/DIPLOMACY &amp; GOVERNMENT TYPES:</h3>
+    <h3 id="influence-diplomacy-and-government-types">INFLUENCE/DIPLOMACY &amp; GOVERNMENT TYPES:</h3>
 
     <p>Diplomacy &amp; Influence is affected greatly by your chosen Government Type. In simple terms, all of these rules apply to a <b>MONARCHY</b> exactly as stated, but there are important differences if you have a different system of Government.</p>
 
@@ -939,13 +1414,13 @@
 
     <p>A <b>DESPOT </b>is the opposite of a Republic. Tribal Influence can be almost entirely disregarded as unimportant - your people are not permitted to have a say as regards Diplomatic Attitudes so what they think of another tribe is of no consequence. A Despot may freely declare any Diplomatic Attitudes he or she wishes, regardless of Influence, and unlike a Monarchy would not suffer any greater morale loss for ignoring the wishes of the people of the tribe (as they wouldn't expect you to care about what they think anyway). Whilst this freedom of choice without recriminations is a tremendous advantage to a warlike leader, it should be weighed carefully against the disadvantages of being a Despot (generally poor civilian morale and a terrible economy, not to mention the very real possibility of civil disorder, uprisings and even outright rebellion).</p>
 
-    <h3><b>SETTLEMENTS</b></h3>
+    <h2 id="settlements">SETTLEMENTS</h2>
 
     <p>Settlements in TKoM are, quite simply, any building or group of buildings inhabited by a tribe of Medokh, or any race's equivalent of such. The design of Settlements will vary from race to race, or even from tribe to tribe, but when captured are assumed to be made suitable inhabitable for one's own people by the first wave of colonists to emigrate there.</p>
 
     <p>There are basically six types of Settlements in TKoM, as follows:</p>
 
-    <h3>TOWNS:</h3>
+    <h3 id="towns">TOWNS:</h3>
 
     <p>These are the main population centres for every race, and each tribe in the game will initially have two. During the course of the game, a prosperous tribe may well build (or capture!) several dozen. Newly established towns will have a fortification level of 2.0 (a simple ditch, mound &amp; palisade affair, or the race equivalent of such), but this may be built up, during the course of the game, to a maximum level of 12. The fortification level of a Town will in part determine how swiftly its population grows, but mainly how many Guard and Garrison regiments may be stationed there at any one time: this is 6+(2 x Fort level), eg. 10 in a level 2.0 town, 16 in a level 5.0, etc., up to a maximum of 30 Guard PLUS 30 Garrison regiments in a Level 12 town.</p>
 
@@ -979,11 +1454,11 @@
 
     <p>Naturally, few things affect a population's morale more than how much of the sweat of their labour has to be paid in taxes. A Tax Level of 5, while not necessarily very welcome, is considered fair in most circumstances, but above or below this will affect morale accordingly.</p>
 
-    <h3>CITIES:</h3>
+    <h3 id="cities">CITIES:</h3>
 
     <p>Cities are in every respect identical to Towns, only larger. They cannot be constructed from scratch, only by converting a large Town. The requirements for such a conversion are shown in the Rule Compendium due out soon: it would be impossible for your tribe to consider creating Cities for quite a few turns.</p>
 
-    <h3>MILITARY FORTIFICATIONS:</h3>
+    <h3 id="military-fortifications">MILITARY FORTIFICATIONS:</h3>
 
     <p>Fortifications are military establishments built with security in mind. Not being population centres, they may be constructed in any terrain easily, and may be positioned as close as 20 leagues (2 hexes) from a Town or other settlement type (ie. there must always be at least one clear hex between a fort and any other settlement type).</p>
 
@@ -995,7 +1470,7 @@
 
     <p>As forts often guard wild and uninhabitable borders, where safe refuges for honest travellers and traders are few and far between, Garrison commanders often play host to a variety of such folk. Occasionally rumours and information possibly worth the Warlord's personal attention are picked up from such folk in gratitude for the night's security and comfort, and the commander will duly forward such news with the next dispatch rider/runner.</p>
 
-    <h3>SHRINES:</h3>
+    <h3 id="shrines">SHRINES:</h3>
 
     <p>Shrines may be constructed within 20 leagues of any other settlement (one clear hex between them), with the exception of other Shrines and Wizard's Towers, which the priesthood insist they must be more than 30 leagues from (3 clear hexes between them).</p>
 
@@ -1003,19 +1478,19 @@
 
     <p>Note that the BLOOD GUARD will tend to literally take over a Shrine if it is not garrisoned to the full extent of its fortification level, eventually leaving no room for Garrison troops: give them an inch and they'll take a foot! Shrines are built for religious purposes only, and serve to focus the Gods' attention upon your people. They can be a source of great inspiration, but if your army encounters an enemy's Shrine which is dedicated to a God for whom your people have shown little respect when dedicating their own shrines (ie. you have very few or no shrines dedicated to this God), then this will serve to instil fear in your warriors instead, to varying degrees.</p>
 
-    <h3>GEM MINES:</h3>
+    <h3 id="gem-mines">GEM MINES:</h3>
 
     <p>Gem Mines are converted Fortifications built over or near to a source of precious Gemstones. They may be built only by a Surveyor, Guild Surveyor, or Master Surveyor Individual, and then only when a Surveyor in your employ has previously discovered an untapped source of Gemstones (a Supplementary Rules Sheet will be received containing full details &amp; Order description).</p>
 
     <p>Gem Mines are not ordinary fortifications in that they are not intended for a military purpose. While this means they are not included in the Army Movement restrictions of the "Between" rule, and do not produce Scout reports on the local area as do ordinary Fortifications, defending Garrison regiments of a Gem Mine do however benefit from the superior defences of the basic Fortification.</p>
 
-    <h3>WIZARD'S TOWERS:</h3>
+    <h3 id="wizard-s-towers">WIZARD'S TOWERS:</h3>
 
     <p>Wizard's Towers are Fortifications converted under the supervision of a Loremaster, Magician or Sorcerer (a Supplementary Rules Sheet will be received containing full details &amp; Order description, upon hiring your first Individual of one of these types).</p>
 
     <p>As with Gem Mines, Wizard's Towers are not ordinary fortifications in tha they are not intended for a military purpose. While this means they are not included in the Army Movement restrictions of the 'Between' rule, and do not produce Scout reports on the local area as do ordinary Fortifications, defending Garrison regiments of a Wizard's Tower do however benefit from the superior defences of the basic Fortification.</p>
 
-    <h3>SPECIALIST INDIVIDUALS</h3>
+    <h2 id="specialist-individuals">SPECIALIST INDIVIDUALS</h2>
 
     <p>There are over 130 different Individuals. The Medokh game system can actually cope with up to 200 different types, however, so it is possible that another future new version release will expand on this aspect of the game even more: we would welcome player suggestions for new Individual types at any time in the future, please just jot your thoughts down on a scrap of paper and send it in. We won't be able to reply to everybody of course, but please rest assured that we will definitely give every idea our full attention and consideration.</p>
 
@@ -1047,11 +1522,11 @@
 
     <p><b>m) CRAFTS GUILDS:</b> All of the Common Lores are also represented by Guildsmen, thus such as a Master Farmer or Master Weaver (etc) may be hired to improve skills in the tribe. The Master Craftsman is a Master of ALL of the Crafts Guilds which come under this category, and a bit more.</p>
 
-    <h3>INDIVIDUALS IN NEW CAMPAIGNS:</h3>
+    <h3 id="individuals-in-new-campaigns">INDIVIDUALS IN NEW CAMPAIGNS:</h3>
 
     <p>In new Version 111 campaigns all tribes begin the game with at least 7 Individuals, including a very powerful Warlord (the player's own character), and a tribal Champion. The remaining Individual types very from tribe to tribe, but are of course fairly much balanced. Further Individuals may be hired from Turn 1 onwards (up to a maximum of fifty per tribe), with well over 100 new ones of various types becoming available for hire EVERY single turn -- but only to the highest bidder .Suffice to say, in Version 111 games Individuals will play an extremely important part of every successful Warlord's strategy, at least of equal importance to military and economic strength. Indeed, the astute use of Individuals will in many cases decide who wins - and who loses - a particular engagement, for there are few features in the game where the use of Individuals does NOT make all the difference.</p>
 
-    <h3>USING INDIVIDUALS:</h3>
+    <h3 id="using-individuals">USING INDIVIDUALS:</h3>
 
     <p>All of the Individuals are named (usually depending on their race, which will often be different to your own), and the vast majority use their skills AUTOMATICALLY every turn where these apply. Thus a Master Farmer will always assist any Corn Lore Upgrade Order for the settlement at which he's located, aid Corn Lore Research, and also will boost production of Corn at his location, all without requiring an order to this effect.</p>
 
@@ -1061,11 +1536,11 @@
 
     <p>The Individuals Listing should be self-explanatory except perhaps for where an Andaluziak Ranger is listed: its wage is of course in Gemstones (and therefore is not included in the wages Total at the bottom of the Listing), and the figure 1-7 in parenthesis beside the wage is the Gem Type that the Andaluziak is paid in.</p>
 
-    <h3>RUIN EXPLORATION</h3>
+    <h2 id="ruin-exploration">RUIN EXPLORATION</h2>
 
     <p>The system of Ruin Exploration in previous versions of The Keys of Medokh has been reviewed and the new rules for such have addressed all of the problems evident in the earlier system: specifically, the sheer number of regiments and mystics required for worthwhile gains, the high risk factor, and the time scale involved. There are now two forms of Ruin Exploration, as follows:</p>
 
-    <h3>ARMY EXPLORATION</h3>
+    <h3 id="army-exploration">ARMY EXPLORATION</h3>
 
     <p>As before, Ruin Exploration is still possible with entire regiments protects by Mystics (now including the skills of Loremasters, Magicians and Sorcerers of course). However, the worthwhile limit is now 15 regiments, with the first surviving regiment exploring 5%, the second 4%, the third 3%, the fourth 2% and the fifth to fifteenth regiments exploring 1% each: a maximum possible exploration of 25% per turn using this form of exploration, though there is nothing whatsoever to prevent two or more entirely different armies from exploring different parts of the same ruin on the same turn.</p>
 
@@ -1077,7 +1552,7 @@
 
     <p>For specific details regarding Exploring the Ancient Ruins using Armies, please refer to the ER (Explore Ruin) Order detailed later.</p>
 
-    <h3>PARTY EXPLORATION</h3>
+    <h3 id="party-exploration">PARTY EXPLORATION</h3>
 
     <p>A far superior form of Ruin Exploration is now made possible by the introduction of skilled Individuals into the game, as a regiment consists of anywhere between 300 and 500 troops so an Army doing exploration is literally barging its way into the ruin with the intention of physically defeating anything which might oppose it. A Party consisting of just a few Individuals, however, may use stealth, wits and a mixture of highly specialised skills to achieve a similar or even much greater result. In fact, the FEWER the actual numbers in the Party (within reason), the better the chance it has of not disturbing the ancient evils, thus we have set the maximum (and also IDEAL) possible size of our Party to EIGHT members.</p>
 
@@ -1216,7 +1691,7 @@
 
     <p>Note that the Tribal Warlord may also join the Party is you wish to risk such an important Individual, but unless he has one of the better skills mentioned above he will only count as a Weapons Trainer, worth a mere 2% gain at most. Besides which, it is not recommended that you include a Warlord in the Party whatever his skills, unless also accompanied by a Master Apothecary: the chance of any Individual dying in a ruin when such a miracle-healer is present is very slim indeed (but still possible).</p>
 
-    <h3>THE IMPORTANCE OF RUINS</h3>
+    <h3 id="the-importance-of-ruins">THE IMPORTANCE OF RUINS</h3>
 
     <p>It is extremely important that every Warlord fully understands and appreciates the tremendous value and importance of the many ancient ruins of th land, not only in terms of the gold and gems to be found within (which IS admittedly a considerable amount), but also in terms of the valuable ancient manuscripts and artifacts which many legends indicate have a resting place in one ruin or another.</p>
 
@@ -1226,7 +1701,7 @@
 
     <p>Note that just exploring 100% of any given ruin will not empty it of everything there is to find, although this will suffice to find all of the gold and gems to be had, as well as some Manuscripts. The more important or powerful items and Manuscripts will doubtless be very well hidden and require some additional condition to be met before they too can be had, such as possession of a Manuscript which details the precise location of the item or Manuscript in question. Having already explored 100% of a ruin (or being in possession of a complete Ruin Map Manuscript for that ruin, purchased on the Open Market or from another tribe), will greatly ease the considerable difficulty which is normal in searching for such items.</p>
 
-    <h3>THE CHAMPIONS LEAGUE</h3>
+    <h2 id="the-champions-league">THE CHAMPIONS LEAGUE</h2>
 
     <p>A brand new major game feature introduced with Version 111 elevates Tribal Champions to a new plane of importance; the Malkahai-operated, gladiator-like Champions League.</p>
 
@@ -1324,13 +1799,13 @@
     </table>
     </div>
 
-    <h3>CHALLENGE BOUTS</h3>
+    <h3 id="challenge-bouts">CHALLENGE BOUTS</h3>
 
     <p>It is possible for Champions to issue a challenge against a specific other Champion every month (though only one other) rather than leave it to the Arena judges to decide who he will next fight. To do so he must 'qualify' by either being within three Rank places of the other Champion, or by having a difference of no more than 10 Rank Points regardless of how many actual Ranks apart they might be. Thus on Turn 1 player Champions vary in Rank from 9 to 50 but all have equal (zero) actual Rank Points so may challenge any of the other 41.</p>
 
     <p>Later on, however, the growing differences in both Rank and Rank Points will prevent poor fighters from qualifying to challenge the best, and vice versa.</p>
 
-    <h3>UNDERSTANDING THE LEAGUE TABLE</h3>
+    <h3 id="understanding-the-league-table">UNDERSTANDING THE LEAGUE TABLE</h3>
 
     <p>Every turn The Champions League Table will list all Champions together with their skills, past fight statistics, latest fight results, and next turn's opponent, as follows. Where the Table heading is abbreviated, this abbreviation will be shown below in parenthesis, beside its full meaning.</p>
 
@@ -1371,7 +1846,7 @@
 
     <p>As you can see, the League Table contains all the information pertaining to your Champion, as well as useful information and the fight records of all potential opponents. It is advised that each turn you should study your next opponent's skills and all past fights carefully, and instruct your own Champion accordingly. Don't leave it entirely to chance, because if you make a habit of not changing your Champion's Tactics preferences an astute rival will spot this and take swift and potentially fatal advantage of it.</p>
 
-    <h3>MANUSCRIPTS OF KNOWLEDGE</h3>
+    <h2 id="manuscripts-of-knowledge">MANUSCRIPTS OF KNOWLEDGE</h2>
 
     <p>Various Orders may be found later in this booklet for compiling, duplicating, selling and transferring your tribe's knowledge (ie. Researched Lore). In additon, any ancient Manuscripts discovered may also be copied and sold on the Malkahai-operated Open Market for such, or may simply be transferred direct to any other player-controlled tribe via the Malkahai, for which the Malkahai charge you a flat fee of around 150 Crowns.</p>
 
@@ -1381,7 +1856,7 @@
 
     <div class="table-wrap">
       <table>
-      <caption>Tribal Manuscript Listing</caption>
+      <caption id="tribal-manuscript-listing">Tribal Manuscript Listing</caption>
       <thead>
         <tr>
           <th scope="col">ID</th>
@@ -1453,7 +1928,7 @@
 
     <p>Any Manuscript on your listing may be duplicated, advertised for sale, or transferred to another tribe directly. Lore MOK's (Lore types 1-12) may also be Updated. However, it is important to remember that other than for MOK's containing the twelve Lores, if you sell or otherwise lose possession of your last remaining copy of a special Manuscript, your tribe will also lose the knowledge contained therein: you only have the ability to freshly compile ordinary Lore MOK's (1-12), as this knowledge is known by tribal scholars, represented by your Researched Level of lore.</p>
 
-    <h3>MISCELLANEOUS ORDERS</h3>
+    <h2 id="miscellaneous-orders">MISCELLANEOUS ORDERS</h2>
 
     <p>The term 'Miscellaneous Orders' is a throwback to the old days over five years ago when Medokh was still in infancy - at that time there were only a small number of orders available and it was easier to separate them from Army moves by simply lumping them all together under the term 'Miscellaneous'. These days the term is used to describe anything and everything which does not directly involve Army Movement of one sort or another! However, for ease of reference we have now broken down Miscellaneous orders under the subheadings of Military orders, Economic orders, Domestic orders, Religious/Spell orders, and Individuals orders. Most Religious/Spell orders have been omitted from this document (but are included in the Rule Compendium) as they are unable to be used in the early stages of the game.</p>
 
@@ -1461,7 +1936,7 @@
 
     <p>All Miscellaneous orders use a two or three-letter Order Code for describing the basic action being attempted, followed by either one, two or three additional items of information dependent on the actual order being performed. Each item of information should be entered on the Turncard as a separate parameter - see the section on Game Mechanics on page 8 of this document. Other than the order Codes themselves, or when naming Towns or Armies, ALL other information entered on the Order Sheet should be numeric. For example, where an order required you to enter a Common Commodity you should not write 'Corn', you should use the ID number for Corn which is 3. An order to Buy Commodity 100 Kisels of Corn should therefore look like this: BC 3 100 and with each item entered in its own parameter (box) on the Order Sheet.</p>
 
-    <h3>ORDERS KEY</h3>
+    <h3 id="orders-key">ORDERS KEY</h3>
 
     <p>Note that hereafter we often use the hash (#) symbol. Where you see this mentioned in the order desceiption, it means you need to enter an ID number of some sort in that parameter. For instance, if an order parameter requires a 'Town#' it means enter the relevant Town's unique ID number in this parameter, from your Turn Results 'Political' listing.</p>
 
@@ -1471,13 +1946,23 @@
 
     <p>And finally, a general rule: wherever an order reference is made to a TOWN# this also means any CITY (which the game system defines as simply a very large town). However, where CITY is specifically stated this excludes any ordinary Towns.</p>
 
-    <h3>ECONOMIC ORDERS</h3>
+    <h2 id="economic-orders">ECONOMIC ORDERS</h2>
+
+    <nav class="order-chips" aria-label="Economic Orders quick links">
+      <a href="#bc" title="Buy Common Commodity">BC</a>
+      <a href="#sc" title="Sell Common Commodity">SC</a>
+      <a href="#bp" title="Buy Precious Commodity">BP</a>
+      <a href="#sp" title="Sell Precious Commodity">SP</a>
+      <a href="#gt" title="Give Tribute">GT</a>
+      <a href="#gc" title="Give Common Commodity">GC</a>
+      <a href="#tl" title="Declare Tax Levy">TL</a>
+    </nav>
 
     <p>The Economic orders available at the start of the campaign are limited in number but extremely important. With these you may levy taxes on your Towns and Cities to produce common commodities and gold Crowns; surplus commodities may be sold to the Malkahai for cash; and commodities in short supply may be purchased.You may also invest in the volatile trade in precious commodities - the buying and selling (and later perhaps, actual mining?) of valuable Gemstones. And last but by no means least, you may also give commodities or gold Crowns to virtually any other tribe in the campaign, earning potentially-valuable Influence in doing so. The basic Economic orders available are as follows:</p>
 
     <div class="table-wrap">
       <table>
-      <caption>Commodity Table</caption>
+      <caption id="commodity-table">Commodity Table</caption>
       <thead>
         <tr>
           <th scope="col">Common</th>
@@ -1651,7 +2136,28 @@
 
     <p>Example C is similar to B but in this case there is the figure 2 shown in the fourth parameter of the order. This is an instruction to ALL towns &amp; cities belonging to your tribe - wherever they might be located - to change their Tax Levy to the level indicated in the order.</p>
 
-    <h2>DOMESTIC ORDERS</h2>
+    <h2 id="domestic-orders">DOMESTIC ORDERS</h2>
+
+    <nav class="order-chips" aria-label="Domestic Orders quick links">
+      <a href="#nc" title="Relocate to New Capital">NC</a>
+      <a href="#nt" title="Name Town">NT</a>
+      <a href="#ab" title="Abandon Settlement">AB</a>
+      <a href="#cr" title="Civilian Reinforcement">CR</a>
+      <a href="#mp" title="Mass Propaganda">MP</a>
+      <a href="#rl" title="Research Lore">RL</a>
+      <a href="#ua" title="Upgrade Army">UA</a>
+      <a href="#ug" title="Upgrade Garrison">UG</a>
+      <a href="#ul" title="Upgrade Lore">UL</a>
+      <a href="#cu" title="Concentrated Upgrade">CU</a>
+      <a href="#gu" title="Global Upgrade">GU</a>
+      <a href="#cm" title="Compile Manuscript">CM</a>
+      <a href="#dm" title="Duplicate Manuscript">DM</a>
+      <a href="#um" title="Update Manuscript">UM</a>
+      <a href="#am" title="Advertise Manuscript">AM</a>
+      <a href="#bm" title="Bid for Manuscript">BM</a>
+      <a href="#gm" title="Give Manuscript">GM</a>
+      <a href="#ag" title="Announce Government">AG</a>
+    </nav>
 
     <p>Domestic orders in the campaign are generally concerned with the day-to-day management of your population centres - your Towns and Cities - and of the civilian aspects of your tribe in general. Knowledge ('Lore') is the cornerstone of any great power in the land, and therefore the use and abuse of Lore is the main feature of this section: most Domestic orders involve the discovery and implementation of Lore in one form or another, but also included are some general Domestic orders useful at this stage in the campaign.</p>
 
@@ -1972,7 +2478,13 @@
 
     <p>All tribes begin the game with a Government style of Monarchy, and all rules apply to a Monarchy exactly as stated. A tribal Warlord may change the Government style only once during his/her lifetime, but each successor may also alter the current style of Government. Your starting Warlord is assumed to have not yet announced a Government style, so you may use this order any time from the beginning of the game to change to either Despot or Republic. See page 7 for details of the differences in Government style.</p>
 
-    <h2>RELIGIOUS/MAGIC ORDERS</h2>
+    <h2 id="religious-magic-orders">RELIGIOUS/MAGIC ORDERS</h2>
+
+    <nav class="order-chips" aria-label="Religious/Magic Orders quick links">
+      <a href="#z" title="Transfer Mystics">Z*</a>
+      <a href="#gg" title="Gift to the Gods">GG</a>
+      <a href="#rd" title="Rededicate Shrine">RD</a>
+    </nav>
 
     <p>Most Religious/Magic orders have been omitted from this document as they are unable to be used at this stage of the campaign. The Rule Compendium itself does, however, contain full details of these aspects of the game.<i>{Lies!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!}</i></p>
 
@@ -2038,7 +2550,19 @@
 
     <p>With this order an existing controlled Shrine may be rededicated to the worship of a different God, but only if there are no Blood Guard present, as these dour fanatics would prevent any such impiety occurring. This order is useful for converting recently-captured enemy Shrines to serving one's own preferred God, who would no doubt be mightily pleased with such a pious gesture. The displaced God might not be too happy with the idea, though.</p>
 
-    <h2>INDIVIDUALS' ORDERS</h2>
+    <h2 id="individuals-orders">INDIVIDUALS' ORDERS</h2>
+
+    <nav class="order-chips" aria-label="Individuals&#x27; Orders quick links">
+      <a href="#bi" title="Bid for Individual">BI</a>
+      <a href="#ti" title="Transfer Individual">TI</a>
+      <a href="#di" title="Transfer Individual">DI</a>
+      <a href="#cw" title="Change Wages">CW</a>
+      <a href="#gw" title="Global Wages">GW</a>
+      <a href="#nw" title="Name Warlord">NW</a>
+      <a href="#tc" title="Train Champion">TC</a>
+      <a href="#cb" title="Challenge Bout">CB</a>
+      <a href="#ra" title="Recruit Andaluziak">RA</a>
+    </nav>
 
     <p>Most Individuals will be hired from the Malkahai-operated Open Market for such, which works almost exactly like the Open Market for Manuscripts, with Individuals going to the highest bidder and then teleported to the tribal Capital. Several dozen different types of Individuals will be listed as available every turn, with between 1 and 8 of each type up for grabs: a total of well over 100 different Individuals.</p>
 
@@ -2220,7 +2744,38 @@
 
     <p>Controlling two Andaluziaks permits you access to a greater range of powerful orders, and controlling three Andaluziaks adds six more available orders, all of which are extremely powerful and fairly unique.</p>
 
-    <h2>MILITARY ORDERS</h2>
+    <h2 id="military-orders">MILITARY ORDERS</h2>
+
+    <nav class="order-chips" aria-label="Military Orders quick links">
+      <a href="#na" title="Name Army">NA</a>
+      <a href="#mr" title="Muster Regiments">MR</a>
+      <a href="#aa" title="Regiment Transfers">AA–SA</a>
+      <a href="#tf" title="Train Field Army">TF</a>
+      <a href="#tg" title="Train Garrison">TG</a>
+      <a href="#rr" title="Rest &amp; Recupreate">RR</a>
+      <a href="#sr" title="Survey Region">SR</a>
+      <a href="#ps" title="Prepare Strategy">PS</a>
+      <a href="#dd" title="Declare Diplomatic Attitude">DD</a>
+      <a href="#pa" title="Pay Arrears">PA</a>
+      <a href="#ma" title="Muster Army">MA</a>
+      <a href="#mf" title="Muster from Fort">MF</a>
+      <a href="#ms" title="Muster from Shrine">MS</a>
+      <a href="#fn" title="Form New Army">FN</a>
+      <a href="#df" title="Disband Field Regiments">DF</a>
+      <a href="#dg" title="Disband Garrison Regiments">DG</a>
+      <a href="#er" title="Explore Ruins">ER</a>
+      <a href="#el" title="Explore Location">EL</a>
+      <a href="#st" title="Siege Town">ST</a>
+      <a href="#sf" title="Siege Fort">SF</a>
+      <a href="#ss" title="Siege Shrine">SS</a>
+      <a href="#ct" title="Construct Town">CT</a>
+      <a href="#cf" title="Construct Fort">CF</a>
+      <a href="#cs" title="Construct Shrine">CS</a>
+      <a href="#rt" title="Reinforce Town">RT</a>
+      <a href="#rf" title="Reinforce Fort">RF</a>
+      <a href="#rs" title="Reinforce Shrine">RS</a>
+      <a href="#rc" title="Reinforce City">RC</a>
+    </nav>
 
     <p>Most of the orders you'll perform in the campaign will involve the use of Field Armies, and these have therefore been grouped together under the heading of Military Orders. Each Army may perform a single Major order per month (turn), plus any number of minor orders. Major orders are Movement (any form), Training, R &amp; R, Ruin Exploration, Constructing Settlements, Reinforcing Defences, conducting Sieges, and Exploring specific Locations - ie. all the orders which might logically be assumed to be rather time-consuming. All other orders involving armies would not prevent any army from being able to perform its single Major order every turn, nor would they interfere with the performance of any other minor orders by the same army.</p>
 
@@ -3164,7 +3719,7 @@
 
     <div class="table-wrap">
       <table>
-      <caption>Tribal Names</caption>
+      <caption id="tribal-names">Tribal Names</caption>
       <colgroup>
         <col class="col-num">
         <col class="col-tribe">
@@ -3378,7 +3933,7 @@
 
     <div class="table-wrap table-wide">
       <table class="grid-table compact numeric">
-      <caption>Construction Costs</caption>
+      <caption id="construction-costs">Construction Costs</caption>
       <tbody>
         <tr>
           <td></td>
@@ -3535,7 +4090,7 @@
 
     <div class="table-wrap table-wide">
       <table class="grid-table map-grid">
-      <caption>Map Areas</caption>
+      <caption id="map-areas">Map Areas</caption>
       <tbody>
         <tr>
           <th scope="row">10</th>
@@ -3686,7 +4241,7 @@
 
     <div class="table-wrap table-wide">
       <table class="starting-locations grid-table map-grid">
-      <caption>Tribal Starting Locations</caption>
+      <caption id="tribal-starting-locations">Tribal Starting Locations</caption>
       <tbody>
         <tr>
           <th scope="row">10</th>
@@ -3878,9 +4433,49 @@
     </table>
     </div>
   </main>
+  </div>
   <footer class="doc-footer">
     <span>The Keys of Medokh — Rulebook</span>
     <a href="#">Back to top</a>
   </footer>
+  <script>
+    (() => {
+      const links = Array.from(document.querySelectorAll('.section-rail a[href^="#"]'));
+      if (!links.length || !('IntersectionObserver' in window)) return;
+      const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+      const targets = Array.from(byId.keys())
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      if (!targets.length) return;
+
+      let activeId = targets[0].id;
+      const setActive = (id) => {
+        if (!id || !byId.has(id)) return;
+        activeId = id;
+        links.forEach((a) => {
+          if (a.getAttribute('href').slice(1) === id) {
+            a.setAttribute('aria-current', 'location');
+          } else {
+            a.removeAttribute('aria-current');
+          }
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-80px 0px -70% 0px', threshold: 0 },
+      );
+
+      targets.forEach((el) => observer.observe(el));
+      setActive(activeId);
+    })();
+  </script>
 </body>
 </html>
