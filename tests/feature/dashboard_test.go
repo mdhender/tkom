@@ -17,8 +17,8 @@ func TestAdministratorsSeeAnOverviewOnTheDashboard(t *testing.T) {
 	admin := client.Create(factories.User.State(factories.Admin))
 	oldPlayer := client.Create(factories.User)
 	game := createGame(t, client, &admin, "Medokh I")
-	client.ActingAs(&admin).Post(client.Route("games.players.store", &game), url.Values{"email": {oldPlayer.Email}})
-	client.ActingAs(&admin).Post(client.Route("games.players.store", &game), url.Values{"email": {admin.Email}})
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &game), accountForm(oldPlayer))
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &game), accountForm(admin))
 	pos := position(t, client, game, admin)
 	client.ActingAs(&admin).Patch(client.Route("games.players.update", "game", &game, "player", pos.ID), url.Values{"status": {"inactive"}})
 
@@ -54,7 +54,7 @@ func TestPlayersSeeTheirGamesButNotTheAdministratorOverview(t *testing.T) {
 	player := client.Create(factories.User)
 	createGame(t, client, &admin, "Alpha")
 	beta := createGame(t, client, &admin, "Beta")
-	client.ActingAs(&admin).Post(client.Route("games.players.store", &beta), url.Values{"email": {player.Email}})
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &beta), accountForm(player))
 
 	client.ActingAs(&player).Get("/dashboard").
 		AssertOK().

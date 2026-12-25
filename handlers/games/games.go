@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -92,6 +93,11 @@ type MasterView struct {
 	Email  string `json:"email,omitempty"`
 }
 
+type AccountOption struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
 func Show(r *web.Request) *web.Response {
 	game, err := model.FromRoute[models.Game](r)
 	if err != nil {
@@ -151,7 +157,7 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
-	return inertia.Render("Games/Show", inertia.Props{
+	props := inertia.Props{
 		"game":    game,
 		"players": playerViews,
 		"masters": masterViews,
@@ -159,7 +165,28 @@ func Show(r *web.Request) *web.Response {
 			"manage":     canManage,
 			"administer": canAdminister,
 		},
-	})
+	}
+
+	if canManage {
+		positions := db.Table("game_players").Select("user_id").WhereEq("game_id", game.ID)
+		options, err := db.Table("users").Select("id", "name").WhereNotIn("id", positions).
+			OrderBy("name").OrderBy("id").Get[AccountOption](r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["availablePlayers"] = options
+	}
+	if canAdminister {
+		assignments := db.Table("game_masters").Select("user_id").WhereEq("game_id", game.ID)
+		options, err := db.Table("users").Select("id", "name").WhereNotIn("id", assignments).
+			WhereEq("is_admin", false).OrderBy("name").OrderBy("id").Get[AccountOption](r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["availableMasters"] = options
+	}
+
+	return inertia.Render("Games/Show", props)
 }
 
 func Edit(r *web.Request) *web.Response {

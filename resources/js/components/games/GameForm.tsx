@@ -3,6 +3,7 @@ import { Button } from '@/components/catalyst/button';
 import { Description, ErrorMessage, Field, FieldGroup, Fieldset, Label } from '@/components/catalyst/fieldset';
 import { Input } from '@/components/catalyst/input';
 import { Textarea } from '@/components/catalyst/textarea';
+import { noAutofill } from '@/components/games/noAutofill';
 import type { Game } from '@/types';
 
 type Props = {
@@ -23,12 +24,7 @@ export function GameForm({ game, submitLabel, cancelHref }: Props) {
                                 <Input
                                     name="name"
                                     required
-                                    autoComplete="off"
-                                    data-1p-ignore="true"
-                                    data-lpignore="true"
-                                    data-bwignore="true"
-                                    data-form-type="other"
-                                    data-protonpass-ignore="true"
+                                    {...noAutofill}
                                     defaultValue={game?.name}
                                     invalid={!!errors.name}
                                 />

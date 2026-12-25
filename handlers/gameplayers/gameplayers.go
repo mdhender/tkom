@@ -15,12 +15,12 @@ import (
 )
 
 type NewPlayer struct {
-	Email string `json:"email" transform:"lowercase"`
+	UserID int64 `json:"user_id"`
 }
 
 func (f *NewPlayer) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email, model.Exists[models.User]("email")),
+		rule.Field(&f.UserID, rule.Required, model.Exists[models.User]()),
 	)
 }
 
@@ -49,7 +49,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	user, err := model.Query[models.User]().WhereEq("email", form.Email).First(r)
+	user, err := model.Find[models.User](r, form.UserID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -57,7 +57,7 @@ func Store(r *web.Request) *web.Response {
 	player := models.GamePlayer{GameID: game.ID, UserID: user.ID}
 	if err := model.Create(r, &player); err != nil {
 		if db.IsUniqueViolation(err) {
-			return web.Invalid("email", "This account already has a position in this game.")
+			return web.Invalid("user_id", "This account already has a position in this game.")
 		}
 
 		return web.Fail(err)

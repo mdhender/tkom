@@ -4,18 +4,23 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertActions, AlertDescription, AlertTitle } from '@/components/catalyst/alert';
 import { Badge } from '@/components/catalyst/badge';
 import { Button } from '@/components/catalyst/button';
-import { ErrorMessage, Field, Label } from '@/components/catalyst/fieldset';
+import { ErrorMessage, Field } from '@/components/catalyst/fieldset';
 import { Heading, Subheading } from '@/components/catalyst/heading';
-import { Input } from '@/components/catalyst/input';
+import { Select } from '@/components/catalyst/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/catalyst/table';
 import { Text } from '@/components/catalyst/text';
+import { noAutofill } from '@/components/games/noAutofill';
 import AppLayout from '@/layouts/AppLayout';
-import type { Game, GameMaster, GamePlayer, SharedProps } from '@/types';
+import type { Game, GameMaster, GamePlayer, SharedProps, User } from '@/types';
+
+type Account = Pick<User, 'id' | 'name'>;
 
 type Props = {
     game: Game;
     players: GamePlayer[];
     masters: GameMaster[];
+    availablePlayers?: Account[];
+    availableMasters?: Account[];
     can: { manage: boolean; administer: boolean };
 };
 
@@ -23,7 +28,7 @@ function formatDate(value: string): string {
     return new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
 
-function EmailForm({ action, label, placeholder }: { action: string; label: string; placeholder: string }) {
+function AccountForm({ action, role, accounts }: { action: string; role: string; accounts: Account[] }) {
     const form = useRef<FormComponentRef>(null);
 
     // The form keeps its last errors until it submits again, so clear them once another action succeeds...
@@ -41,12 +46,28 @@ function EmailForm({ action, label, placeholder }: { action: string; label: stri
             {({ errors, processing }) => (
                 <>
                     <Field className="min-w-64 flex-1">
-                        <Label className="sr-only">Account email</Label>
-                        <Input type="email" name="email" required placeholder={placeholder} invalid={!!errors.email} />
-                        {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
+                        <Select
+                            name="user_id"
+                            aria-label={`Select a ${role}`}
+                            {...noAutofill}
+                            required
+                            defaultValue=""
+                            disabled={!accounts.length || processing}
+                            invalid={!!errors.user_id}
+                        >
+                            <option value="" disabled>
+                                {accounts.length ? `Select a ${role}` : 'No eligible accounts'}
+                            </option>
+                            {accounts.map((account) => (
+                                <option key={account.id} value={account.id}>
+                                    {account.name} (#{account.id})
+                                </option>
+                            ))}
+                        </Select>
+                        {errors.user_id && <ErrorMessage>{errors.user_id}</ErrorMessage>}
                     </Field>
-                    <Button type="submit" outline disabled={processing}>
-                        {label}
+                    <Button type="submit" outline disabled={!accounts.length || processing}>
+                        Add {role}
                     </Button>
                 </>
             )}
@@ -54,7 +75,7 @@ function EmailForm({ action, label, placeholder }: { action: string; label: stri
     );
 }
 
-export default function Show({ game, players, masters, can }: Props) {
+export default function Show({ game, players, masters, availablePlayers, availableMasters, can }: Props) {
     const { auth } = usePage<SharedProps>().props;
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const activeCount = players.filter((p) => p.status === 'active').length;
@@ -92,11 +113,7 @@ export default function Show({ game, players, masters, can }: Props) {
                     </Text>
                 </div>
                 {can.manage && (
-                    <EmailForm
-                        action={`/games/${game.id}/players`}
-                        label="Add player"
-                        placeholder="player@example.com"
-                    />
+                    <AccountForm action={`/games/${game.id}/players`} role="player" accounts={availablePlayers ?? []} />
                 )}
                 {players.length === 0 ? (
                     <Text className="mt-6">No one has a position in this game yet.</Text>
@@ -151,10 +168,10 @@ export default function Show({ game, players, masters, can }: Props) {
                 <Subheading>Game masters</Subheading>
                 <Text className="mt-1">Game masters manage this game. Administrators manage every game.</Text>
                 {can.administer && (
-                    <EmailForm
+                    <AccountForm
                         action={`/games/${game.id}/masters`}
-                        label="Add game master"
-                        placeholder="gm@example.com"
+                        role="game master"
+                        accounts={availableMasters ?? []}
                     />
                 )}
                 {masters.length === 0 ? (

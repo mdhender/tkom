@@ -15,7 +15,7 @@ import (
 )
 
 type NewMaster struct {
-	Email string `json:"email" transform:"lowercase"`
+	UserID int64 `json:"user_id"`
 }
 
 func (NewMaster) Authorize(r *web.Request) error {
@@ -24,7 +24,7 @@ func (NewMaster) Authorize(r *web.Request) error {
 
 func (f *NewMaster) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email, model.Exists[models.User]("email")),
+		rule.Field(&f.UserID, rule.Required, model.Exists[models.User]()),
 	)
 }
 
@@ -39,18 +39,18 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	user, err := model.Query[models.User]().WhereEq("email", form.Email).First(r)
+	user, err := model.Find[models.User](r, form.UserID)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if user.IsAdmin {
-		return web.Invalid("email", "Administrators already manage every game.")
+		return web.Invalid("user_id", "Administrators already manage every game.")
 	}
 
 	master := models.GameMaster{GameID: game.ID, UserID: user.ID}
 	if err := model.Create(r, &master); err != nil {
 		if db.IsUniqueViolation(err) {
-			return web.Invalid("email", "This account is already a game master of this game.")
+			return web.Invalid("user_id", "This account is already a game master of this game.")
 		}
 
 		return web.Fail(err)
