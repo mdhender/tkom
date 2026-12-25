@@ -41,3 +41,15 @@ func (u User) AuthRememberToken() string {
 func CurrentUser(ctx context.Context) *User {
 	return auth.User[User](ctx)
 }
+
+func ManageUsers() auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		return auth.Allow(user != nil && user.IsAdmin)
+	}
+}
+
+func ImpersonateUser(target *User) auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		return auth.Allow(user != nil && user.IsAdmin && !target.IsAdmin)
+	}
+}

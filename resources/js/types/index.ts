@@ -27,6 +27,7 @@ export type SharedProps = {
     status?: string | null;
     auth: {
         user: User | null;
+        impersonating: boolean;
         can: {
             manageInvitations: boolean;
         };

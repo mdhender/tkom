@@ -4,10 +4,12 @@ import {
     EnvelopeIcon,
     GlobeAltIcon,
     HomeIcon,
+    UsersIcon,
 } from '@heroicons/react/16/solid';
 import { router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/catalyst/avatar';
+import { Button } from '@/components/catalyst/button';
 import {
     Dropdown,
     DropdownButton,
@@ -49,19 +51,29 @@ function initials(name: string): string {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function AccountMenu({ user, anchor }: { user: User; anchor: 'top start' | 'bottom end' }) {
+function AccountMenu({
+    user,
+    impersonating,
+    anchor,
+}: {
+    user: User;
+    impersonating: boolean;
+    anchor: 'top start' | 'bottom end';
+}) {
     return (
         <DropdownMenu className="min-w-64" anchor={anchor}>
             <DropdownHeader>
                 <div className="pr-6">
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">Signed in as</div>
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                        {impersonating ? 'Impersonating' : 'Signed in as'}
+                    </div>
                     <div className="truncate text-sm/6 font-medium text-zinc-900 dark:text-white">{user.email}</div>
                 </div>
             </DropdownHeader>
             <DropdownDivider />
             <DropdownItem onClick={() => router.post('/logout')}>
                 <ArrowRightStartOnRectangleIcon />
-                <DropdownLabel>Log out</DropdownLabel>
+                <DropdownLabel>{impersonating ? 'Stop impersonating' : 'Log out'}</DropdownLabel>
             </DropdownItem>
         </DropdownMenu>
     );
@@ -85,7 +97,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 <DropdownButton as={NavbarItem} aria-label="Account menu">
                                     <Avatar initials={initials(user.name)} square className="bg-zinc-900 text-white" />
                                 </DropdownButton>
-                                <AccountMenu user={user} anchor="bottom end" />
+                                <AccountMenu user={user} impersonating={auth.impersonating} anchor="bottom end" />
                             </Dropdown>
                         </NavbarSection>
                     )}
@@ -124,6 +136,10 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     <EnvelopeIcon />
                                     <SidebarLabel>Invitations</SidebarLabel>
                                 </SidebarItem>
+                                <SidebarItem href="/admin/users" current={pathname.startsWith('/admin/users')}>
+                                    <UsersIcon />
+                                    <SidebarLabel>Users</SidebarLabel>
+                                </SidebarItem>
                             </SidebarSection>
                         )}
 
@@ -151,13 +167,24 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     </span>
                                     <ChevronUpIcon />
                                 </DropdownButton>
-                                <AccountMenu user={user} anchor="top start" />
+                                <AccountMenu user={user} impersonating={auth.impersonating} anchor="top start" />
                             </Dropdown>
                         </SidebarFooter>
                     )}
                 </Sidebar>
             }
         >
+            {auth.impersonating && user && (
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                    <span>
+                        You are impersonating <span className="font-semibold">{user.name}</span> ({user.email}).
+                    </span>
+                    <Button outline onClick={() => router.delete('/impersonation')}>
+                        Stop impersonating
+                    </Button>
+                </div>
+            )}
+
             {typeof toast === 'string' && toast.length > 0 && (
                 <div className="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                     {toast}

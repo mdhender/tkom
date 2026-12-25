@@ -7,6 +7,9 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+
+	"app/actions"
+	"app/handlers/impersonations"
 )
 
 type Login struct {
@@ -41,6 +44,10 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
+	if actions.IsImpersonating(r) {
+		return impersonations.Destroy(r)
+	}
+
 	if err := auth.Logout(r); err != nil {
 		return web.Fail(err)
 	}

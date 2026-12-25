@@ -12,10 +12,12 @@ import (
 	"app/handlers/gamemasters"
 	"app/handlers/gameplayers"
 	"app/handlers/games"
+	"app/handlers/impersonations"
 	"app/handlers/invitationacceptances"
 	"app/handlers/invitationexpirations"
 	"app/handlers/invitations"
 	"app/handlers/sessions"
+	"app/handlers/users"
 	"app/handlers/welcome"
 )
 
@@ -47,6 +49,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Post("/games/{game}/masters", gamemasters.Store).Name("games.masters.store")
 		route.Delete("/games/{game}/masters/{master}", gamemasters.Destroy).Name("games.masters.destroy")
+
+		route.Delete("/impersonation", impersonations.Destroy).Name("impersonation.destroy")
+
+		route.Get("/admin/users", users.Index).Name("admin.users.index")
+		route.Post("/admin/users/{user}/impersonation", impersonations.Store).Name("admin.users.impersonation.store")
 
 		route.Get("/admin/invitations", invitations.Index).Name("admin.invitations.index")
 		route.Post("/admin/invitations", invitations.Store)

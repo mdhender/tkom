@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -60,7 +61,8 @@ func share(r *web.Request) (inertia.Props, error) {
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
 		"auth": map[string]any{
-			"user": user,
+			"user":          user,
+			"impersonating": actions.IsImpersonating(r),
 			"can": map[string]bool{
 				"manageInvitations": user != nil && user.IsAdmin,
 			},
