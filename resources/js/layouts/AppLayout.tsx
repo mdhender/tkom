@@ -1,5 +1,6 @@
 import {
     ArrowRightStartOnRectangleIcon,
+    BookOpenIcon,
     ChevronUpIcon,
     EnvelopeIcon,
     GlobeAltIcon,
@@ -123,6 +124,10 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                             >
                                 <GlobeAltIcon />
                                 <SidebarLabel>Games</SidebarLabel>
+                            </SidebarItem>
+                            <SidebarItem href="/rulebook.html" target="_blank" rel="noopener noreferrer">
+                                <BookOpenIcon />
+                                <SidebarLabel>Rulebook</SidebarLabel>
                             </SidebarItem>
                         </SidebarSection>
 

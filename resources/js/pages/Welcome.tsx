@@ -16,7 +16,15 @@ export default function Welcome() {
 
             <header className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8">
                 <span className="font-serif text-xl text-blue-900 italic">The Keys of Medokh</span>
-                {auth.user ? <Button href="/dashboard">Dashboard</Button> : <Button href="/login">Sign in</Button>}
+                <div className="flex items-center gap-4">
+                    <a
+                        href="/rulebook.html"
+                        className="text-sm font-medium text-zinc-600 transition-colors hover:text-blue-900"
+                    >
+                        Rulebook
+                    </a>
+                    {auth.user ? <Button href="/dashboard">Dashboard</Button> : <Button href="/login">Sign in</Button>}
+                </div>
             </header>
 
             <main>
