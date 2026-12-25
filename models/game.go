@@ -22,6 +22,7 @@ type Game struct {
 	ActivePlayers      []GamePlayer `json:"active_players,omitzero" model:"has_many,scope=Active"`
 	ActivePlayersCount *int         `json:"active_players_count,omitzero" model:"count"`
 	Masters            []GameMaster `json:"masters,omitzero" model:"has_many"`
+	Hexes              []Hex        `json:"hexes,omitzero" model:"has_many"`
 }
 
 type PlayerStatus string

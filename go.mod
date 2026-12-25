@@ -5,6 +5,7 @@ go 1.27
 ignore ./node_modules
 
 require (
+	github.com/maloquacious/hexg v1.7.2
 	github.com/maloquacious/semver v0.4.1
 	go.laravel.com v0.5.0
 )

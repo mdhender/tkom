@@ -40,6 +40,35 @@ func position(t *testing.T, client *laraveltest.Client, game models.Game, user m
 	return p
 }
 
+func TestNewGameMap(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	game := createGame(t, client, &admin, "Medokh I")
+	hexes, err := model.Query[models.Hex]().WhereEq("game_id", game.ID).
+		OrderBy("y").OrderBy("x").Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hexes) != 10_000 {
+		t.Fatalf("got %d hexes, want 10,000", len(hexes))
+	}
+	for i, h := range hexes {
+		if h.X != i%100 || h.Y != i/100 || h.Terrain != "plains" || h.Frozen || h.Desert || h.Volcanic {
+			t.Fatalf("expected plain at (%d,%d) with all flags off, got %+v", i%100, i/100, h)
+		}
+	}
+
+	h := &hexes[137]
+	h.Terrain, h.Frozen, h.Volcanic = models.Badlands, true, true
+	if err := model.Save(client.Context(), h); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseHas("hexes", db.Values{
+		"game_id": game.ID, "x": 37, "y": 1, "terrain": "wastelands",
+		"frozen": true, "desert": false, "volcanic": true,
+	})
+}
+
 func TestOnlyAdministratorsCreateAndDeleteGames(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.User.State(factories.Admin))
@@ -56,6 +85,7 @@ func TestOnlyAdministratorsCreateAndDeleteGames(t *testing.T) {
 
 	client.ActingAs(&admin).Delete(client.Route("games.destroy", &game)).AssertRedirect("/games")
 	client.AssertModelMissing(&game)
+	client.AssertDatabaseMissing("hexes", db.Values{"game_id": game.ID})
 }
 
 func TestAccountsHoldOnlyOnePositionPerGame(t *testing.T) {

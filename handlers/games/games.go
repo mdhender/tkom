@@ -67,7 +67,7 @@ func Store(r *web.Request) *web.Response {
 		Description: form.Description,
 		CreatedBy:   models.CurrentUser(r).ID,
 	}
-	if err := model.Create(r, &game); err != nil {
+	if err := actions.CreateGame(r, &game); err != nil {
 		return web.Fail(err)
 	}
 

@@ -4,10 +4,30 @@ import (
 	"context"
 	"fmt"
 
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
 )
+
+func CreateGame(ctx context.Context, game *models.Game) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Create(ctx, game); err != nil {
+			return fmt.Errorf("create game: %w", err)
+		}
+
+		hexes := make([]models.Hex, 0, models.MapWidth*models.MapHeight)
+		for y := range models.MapHeight {
+			for x := range models.MapWidth {
+				hexes = append(hexes, models.Hex{GameID: game.ID, X: x, Y: y, Terrain: models.Plains})
+			}
+		}
+		if err := model.InsertMany(ctx, hexes); err != nil {
+			return fmt.Errorf("create game map: %w", err)
+		}
+		return nil
+	})
+}
 
 type GameSummary struct {
 	models.Game

@@ -9,4 +9,5 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000003_create_jobs_table", Run: createJobsTable},
 	{Name: "2026_12_25_000001_create_invitations_table", Run: createInvitationsTable},
 	{Name: "2026_12_25_000002_create_games_tables", Run: createGamesTables},
+	{Name: "2026_12_25_000003_create_hexes_table", Run: createHexesTable},
 }
