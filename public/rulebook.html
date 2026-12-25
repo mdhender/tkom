@@ -3,74 +3,479 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Keys of Medokh</title>
+  <title>The Keys of Medokh — Rulebook</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
   <style>
+    :root {
+      --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --color-bg: #ffffff;
+      --color-ink: #09090b;
+      --color-body: #3f3f46;
+      --color-muted: #52525b;
+      --color-subtle: #71717a;
+      --color-accent: #1e3a8a;
+      --color-accent-tint: rgba(30, 58, 138, 0.05);
+      --color-accent-rule: rgba(30, 58, 138, 0.25);
+      --color-border: rgba(9, 9, 11, 0.1);
+      --color-border-soft: rgba(9, 9, 11, 0.06);
+      --color-stripe: rgba(9, 9, 11, 0.025);
+      --color-button: #18181b;
+      --color-button-hover: #27272a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
     body {
-      max-width: 60rem;
-      margin: 2rem auto;
-      padding: 0 1.25rem;
-      line-height: 1.5;
+      margin: 0;
+      background-color: var(--color-bg);
+      color: var(--color-body);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 2rem;
+    /* Top navigation matching Welcome.tsx */
+    .site-nav {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
-    .tagline {
-      font-family: monospace;
-    }
-
-    .order-title {
-      color: #cc0000;
-    }
-
-    table {
-      border-collapse: collapse;
-      margin: 1.25rem 0;
-    }
-
-    caption {
+    .site-brand {
+      font-family: var(--font-serif);
       font-size: 1.25rem;
-      font-weight: bold;
-      margin-bottom: 0.5rem;
+      font-style: italic;
+      color: var(--color-accent);
+      text-decoration: none;
     }
 
-    th,
-    td {
-      border: 1px solid #888;
-      padding: 0.25rem 0.5rem;
+    .site-brand:hover {
+      opacity: 0.85;
     }
 
-    table.order-summary {
-      width: 100%;
-      background-color: #ccffff;
+    .site-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
     }
 
-    table.order-summary .col-name {
-      width: 40%;
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      text-decoration: none;
     }
 
-    .col-num {
-      width: 15%;
+    .nav-link:hover {
+      color: var(--color-accent);
     }
 
-    .col-tribe {
-      width: 35%;
+    .nav-button {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.5rem;
+      background-color: var(--color-button);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 150ms ease;
     }
 
-    table.starting-locations {
+    .nav-button:hover {
+      background-color: var(--color-button-hover);
+    }
+
+    /* Document Hero Header */
+    header.doc-header {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3rem;
+      text-align: center;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    header.doc-header h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2.75rem, 6vw, 4.75rem);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+    }
+
+    header.doc-header .subtitle {
+      max-width: 42rem;
+      margin: 1.5rem auto 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--color-muted);
+      text-wrap: balance;
+    }
+
+    header.doc-header .tagline {
+      margin: 1.5rem auto 0;
+      font-size: 0.875rem;
+      color: var(--color-subtle);
+      letter-spacing: 0.01em;
+    }
+
+    header.doc-header .tagline strong {
+      font-weight: 500;
+      color: var(--color-muted);
+    }
+
+    /* Main reading flow */
+    main {
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    main > h2,
+    main > h3,
+    main > p {
+      max-width: 46rem;
       margin-inline: auto;
     }
 
-    td.blocked {
-      background-color: #000;
-      color: #000;
+    h2 {
+      margin-top: 3.5rem;
+      margin-bottom: 1rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--color-border);
+      font-family: var(--font-serif);
+      font-size: clamp(1.875rem, 3vw, 2.35rem);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.15;
+      color: var(--color-accent);
+      scroll-margin-top: 1.5rem;
+    }
+
+    main > h2:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    h3 {
+      margin-top: 2.25rem;
+      margin-bottom: 0.65rem;
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--color-ink);
+      scroll-margin-top: 1.5rem;
+    }
+
+    /* Order entry headings framed like Welcome.tsx race callouts */
+    h3:has(.order-title) {
+      margin-top: 2.75rem;
+      margin-bottom: 0.85rem;
+      padding: 0.35rem 0 0.35rem 1rem;
+      border-left: 2px solid var(--color-accent-rule);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--color-ink);
+    }
+
+    h3:has(.order-title):target {
+      border-left-color: var(--color-accent);
+      background-color: var(--color-accent-tint);
+    }
+
+    h3:has(.order-title) b {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .order-title {
+      display: inline-block;
+      margin-bottom: 0.15rem;
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.2;
+      color: var(--color-accent);
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1.15rem;
+    }
+
+    b,
+    strong {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    i,
+    em {
+      color: var(--color-ink);
+    }
+
+    a {
+      color: var(--color-accent);
+      text-decoration: underline;
+      text-decoration-color: rgba(30, 58, 138, 0.35);
+      text-underline-offset: 0.2em;
+      transition: text-decoration-color 150ms ease;
+    }
+
+    a:hover {
+      text-decoration-color: var(--color-accent);
+    }
+
+    /* Tables (Catalyst-inspired clean typography & borders) */
+    .table-wrap {
+      max-width: 46rem;
+      margin: 2rem auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table-wrap.table-wide {
+      max-width: 72rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+      margin-bottom: 0.75rem;
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.2;
+      color: var(--color-accent);
+      text-align: left;
+      scroll-margin-top: 1.5rem;
+    }
+
+    thead th {
+      padding: 0.625rem 0.75rem;
+      border-bottom: 1px solid rgba(9, 9, 11, 0.16);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-subtle);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody th,
+    tbody td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--color-border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    tbody th {
+      font-weight: 600;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--color-stripe);
+    }
+
+    tbody tr:hover {
+      background-color: var(--color-accent-tint);
+    }
+
+    /* Order Summary table */
+    table.order-summary thead th {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+      border-top: 1px solid var(--color-accent-rule);
+      border-bottom: 1px solid var(--color-accent-rule);
+    }
+
+    table.order-summary tbody td:first-child {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    table.order-summary .col-code {
+      width: 8%;
+    }
+
+    table.order-summary .col-name {
+      width: 38%;
+    }
+
+    .col-num {
+      width: 10%;
+    }
+
+    .col-tribe {
+      width: 40%;
+    }
+
+    /* Matrix & Map grid tables */
+    table.grid-table th,
+    table.grid-table td {
+      border: 1px solid var(--color-border);
+    }
+
+    table.grid-table thead th {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+    }
+
+    table.compact {
+      font-size: 0.8125rem;
+    }
+
+    table.compact th,
+    table.compact td {
+      padding: 0.35rem 0.5rem;
+      text-align: center;
+    }
+
+    table.compact tbody th:first-child,
+    table.compact tbody td:first-child {
+      text-align: left;
+    }
+
+    table.numeric tbody th,
+    table.numeric tbody td {
+      text-align: right;
+    }
+
+    table.numeric tbody th {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+    }
+
+    table.map-grid {
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    table.map-grid caption {
+      text-align: center;
+    }
+
+    table.map-grid th,
+    table.map-grid td {
+      padding: 0.4rem 0.35rem;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.map-grid th {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      width: 2.25rem;
+    }
+
+    table.map-grid td.blocked {
+      background-color: #18181b;
+      color: #18181b;
+    }
+
+    /* Footer */
+    footer.doc-footer {
+      max-width: 46rem;
+      margin: 0 auto 3rem;
+      padding: 1.5rem 1.5rem 0;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--color-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .site-nav {
+        padding: 1.5rem 2rem;
+      }
+
+      header.doc-header {
+        padding: 3.5rem 2rem 3.5rem;
+      }
+
+      main {
+        padding: 3rem 2rem 5.5rem;
+      }
+    }
+
+    @media print {
+      .site-nav,
+      footer.doc-footer {
+        display: none;
+      }
+
+      body {
+        font-size: 10pt;
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
+  <nav class="site-nav" aria-label="Site navigation">
+    <a href="/" class="site-brand">The Keys of Medokh</a>
+    <div class="site-nav-links">
+      <a href="#order-summary" class="nav-link">Order Summary</a>
+      <a href="/" class="nav-button">Home</a>
+    </div>
+  </nav>
+
+  <header class="doc-header">
     <h1>THE KEYS OF MEDOKH</h1>
     <p class="subtitle">THE EPIC STRATEGIC FANTASY CAMPAIGN RULE COMPENDIUM SUMMARY</p>
     <p class="tagline"><strong>Welcome to The Keys of Medokh, brought to you by Dynamic Games</strong></p>
@@ -684,7 +1089,8 @@
 
     <p>In line with all the best fantasy novels a Party should be well balanced for maximum gain, a mixture of warriors (led by the Champion), magic-users, scouts and - ideally, when available - High Priests. Our system reflects this by awarding a % explored to each individual member depending on how useful he personally is to the Party, and how many others of his type there are: a Party consisting entirely of Sorcerers, for example, is nowhere near as effective as a more evenly balanced Party would be, as shown below.</p>
 
-    <table>
+    <div class="table-wrap table-wide">
+      <table class="grid-table compact">
       <thead>
         <tr>
           <th scope="col">PartyExploration</th>
@@ -802,6 +1208,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <p>The ideal Party would therefore consist of (roughly) the Champion, a High Priest, a Master Spy or Assassin, a Master Ranger, two Weapon Masters and two Sorcerers, with a possible Exploration Gain of a massive 72%! However, since it would still take two turns to explore a ruin, drop one of the Individuals in favour of a Healer: an Apothecary, Guild Apothecary or - ideally - a Master Apothecary. While a Party is at much less risk than a horde of regiments, it could still encounter serious threats from time to time, and one or more of the Party might be seriously injured. An Apothecary in the Party might just save the lives of valuable Individuals, even though they cannot themselves explore or aid the Party in any other way.</p>
 
@@ -860,7 +1267,8 @@
 
     <p>Note that Tribal morale in general may be considerably affected by how your Champions account for themselves in the Arena of Fire every month, and the Morale Upper Limit of your tribe will also be adjusted accordingly.</p>
 
-    <table>
+    <div class="table-wrap">
+      <table class="grid-table compact">
       <thead>
         <tr>
           <td>Combat Damage</td>
@@ -914,6 +1322,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <h3>CHALLENGE BOUTS</h3>
 
@@ -970,7 +1379,8 @@
 
     <p>When you receive a MOK - whether bid for on the Open Market, transferred to you directly from another tribe, or found by chance (such as by a party of tribal Adventurers exploring the ancient ruins of the land) - it will be instantly handed over to your tribal scholars for study if it contains knowledge unknown to your tribe. If, for example, you receive a 100% Iron Lore MOK, your own Researched Level of Iron Lore will become 100% - although the MOK itself will be absorbed by the scholars and placed in the tribal archives. But if you received two copies of the same Manuscript, only the first would be 'absorbed' by your scholars - the second would be placed on your tribal Manuscripts Listing, as follows: Any MOK's Compiled or Duplicated by your tribal Scholars, or that you receive from elsewhere but which are not of use to your Scholars (because the tribe already possesses the knowledge contained therein) will be added to the tribal Manuscripts Listing. Each Manuscript will have a unique MOK ID#, though multiple copies of an identical MOK will simply be listed as 'copies' more than 1, rather than each have a different ID#. This ID# is used for indicating which MOK you are referring to in an Order, such as Duplicating, Updating or Advertising For Sale Orders. An example of a tribal Manuscripts Listing is shown below:</p>
 
-    <table>
+    <div class="table-wrap">
+      <table>
       <caption>Tribal Manuscript Listing</caption>
       <thead>
         <tr>
@@ -1037,6 +1447,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <p>The difference between Level and Reference is fairly simple: if under Type, the Manuscript is one of the twelve Lore types, then the value under Level is the Researched value that the MOK contains. But if under Type the Manuscript is anything other than one of the twelve Lores, the figure under Level will be the Reference Number of that type. For example, in addition to a Corn, Leather, Meat and Natural Lore normal MOK shown above, we also find a Legend (Ref#171), a Prophecy (Ref#239), and three Special MOK's - namely one for advanced Siege Equipment (Ref#32), one for special Training procedures (Ref#13) and one for a Spell Ritual (Ref#178).</p>
 
@@ -1064,7 +1475,8 @@
 
     <p>The Economic orders available at the start of the campaign are limited in number but extremely important. With these you may levy taxes on your Towns and Cities to produce common commodities and gold Crowns; surplus commodities may be sold to the Malkahai for cash; and commodities in short supply may be purchased.You may also invest in the volatile trade in precious commodities - the buying and selling (and later perhaps, actual mining?) of valuable Gemstones. And last but by no means least, you may also give commodities or gold Crowns to virtually any other tribe in the campaign, earning potentially-valuable Influence in doing so. The basic Economic orders available are as follows:</p>
 
-    <table>
+    <div class="table-wrap">
+      <table>
       <caption>Commodity Table</caption>
       <thead>
         <tr>
@@ -1111,6 +1523,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <h3 id="bc">
       <span class="order-title">BUY COMMON COMMODITY</span><br>
@@ -2186,8 +2599,9 @@
       To order Army #4 to improve defences in the local CITY to Fort level 15.0, and to transfer in 20 Regiments from the army to serve as additional Garrison in the settlement in future. Details as per RT above. See the section entitled Reinforcing Defences on your Race Reference Card. A City may be fortified up to a level of 15.0.
     </p>
 
-    <table class="order-summary">
-      <caption>Order Summary</caption>
+    <div class="table-wrap table-wide">
+      <table class="order-summary">
+      <caption id="order-summary">Order Summary</caption>
       <colgroup>
         <col class="col-code">
         <col class="col-name">
@@ -2746,8 +3160,10 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
-    <table>
+    <div class="table-wrap">
+      <table>
       <caption>Tribal Names</caption>
       <colgroup>
         <col class="col-num">
@@ -2958,8 +3374,10 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
-    <table>
+    <div class="table-wrap table-wide">
+      <table class="grid-table compact numeric">
       <caption>Construction Costs</caption>
       <tbody>
         <tr>
@@ -3111,10 +3529,12 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <p>This table is used to help calculate the amount of building materials required (Kisels of Wood and/or Stone) when Reinforcing Defences of a settlement using either Civilian or Military labour. Find the current Fortification level along the top of the table, and go down the column until the number of the left of the table corresponds with the value you wish to fortify, eg. to Reinforce from level 9.0 to 13.0 would cost 5340 Kisels of materials.</p>
 
-    <table>
+    <div class="table-wrap table-wide">
+      <table class="grid-table map-grid">
       <caption>Map Areas</caption>
       <tbody>
         <tr>
@@ -3262,8 +3682,10 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
-    <table class="starting-locations">
+    <div class="table-wrap table-wide">
+      <table class="starting-locations grid-table map-grid">
       <caption>Tribal Starting Locations</caption>
       <tbody>
         <tr>
@@ -3411,8 +3833,10 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
-    <table>
+    <div class="table-wrap">
+      <table>
       <caption id="god-names">God Names</caption>
       <tbody>
         <tr>
@@ -3452,6 +3876,11 @@
         </tr>
       </tbody>
     </table>
+    </div>
   </main>
+  <footer class="doc-footer">
+    <span>The Keys of Medokh — Rulebook</span>
+    <a href="#">Back to top</a>
+  </footer>
 </body>
 </html>
