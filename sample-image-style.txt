@@ -1,0 +1,37 @@
+The Keys of Medokh: art style guide
+
+Every illustration is a single 1960s Silver Age American comic book panel.
+Build each prompt from three parts, in this order: STYLE, then SUBJECT, then RULES.
+Swap in a pose word that fits the subject (heroic, menacing, sneaky, playful).
+
+STYLE
+A single 1960s American comic book panel, landscape 3:2.
+Silver Age comic style: bold black ink outlines, Ben-Day halftone dots, flat saturated four-color printing (red, yellow, blue, black) on slightly yellowed newsprint, dramatic <pose> pose, thick black panel border.
+
+RULES
+No text, no speech balloons, no captions, no lettering.
+Add "Not gory." for combat or monstrous subjects.
+
+Output: 1536x1024 PNG, converted for the site with
+  cwebp -q 80 -resize 1200 0 <in>.png -o resources/images/<name>.webp
+
+SUBJECTS USED SO FAR
+
+High Elves (heroic)
+Subject: a noble High Elf warrior-mage, tall and graceful with pointed ears, long pale hair, silver circlet, green and gold cloak, longbow in hand, standing among towering ancient trees of a deep forest with shafts of light.
+
+Dwarves (heroic)
+Subject: a stout, powerful Dwarf warrior with a great braided red beard, horned iron helm, chainmail and a huge war axe, standing at the mouth of a mountain hall carved into great snow-capped mountain ranges, clansmen behind him.
+
+Orcs (menacing, not gory)
+Subject: a cruel and barbaric Orc warlord, green-skinned with tusks, crude spiked armour and a jagged scimitar, snarling from a rocky outcrop on jagged crags and peaks under a stormy sky, an orc war band behind him.
+
+Humans (heroic)
+Subject: a proud and warlike Human Horseclan rider on a rearing horse, leather armour, fur-trimmed cloak, lance with a pennant, galloping across wide open plains and golden savannah grass toward the horizon, other riders behind.
+
+Halflings (heroic)
+Halflings are heroes in their own minds, not sneaky thieves, and must not look like Tolkien hobbits.
+Subject: a brave Halfling hero, small but fearless, about half the height of a man, sturdy leather boots, simple quilted tunic, short hooded cloak billowing in the wind, standing proudly on a rocky knoll and whirling a leather sling overhead ready to let fly, a short wooden staff slung across the back, chin raised with a confident determined grin as if he were the greatest champion in the land, overlooking a peaceful valley of forested rolling hills and a winding river. He is clearly the hero of his own legend. Not a thief, no round doors, no hobbit-hole, no bare hairy feet, no waistcoat.
+
+Kobolds (sneaky menacing, not gory)
+Subject: a pack of vermin-like Kobolds, small scaly rat-dog humanoids with yellow eyes, crude spears and rags, skulking through the dark misty fens and reeds of a barren marshy wasteland at dusk.
