@@ -4,7 +4,10 @@ go 1.27
 
 ignore ./node_modules
 
-require go.laravel.com v0.5.0
+require (
+	github.com/maloquacious/semver v0.4.1
+	go.laravel.com v0.5.0
+)
 
 require (
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
