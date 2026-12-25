@@ -6,12 +6,12 @@ import AppLayout from '@/layouts/AppLayout';
 import type { Game } from '@/types';
 
 const colors: Record<string, string> = {
-    plains: 'wheat',
+    plains: '#C6D990',
     forests: 'forestgreen',
     mountains: 'chocolate',
-    hills: 'linen',
-    'forested hills': 'darkolivegreen',
-    wastelands: 'indianred',
+    hills: '#D8B565',
+    'forested hills': '#345747',
+    wastelands: '#AD9590',
     lakes: 'lightblue',
     seas: 'deepskyblue',
 };

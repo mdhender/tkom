@@ -1,29 +1,34 @@
 # SVG Hex Map Rendering
 
-Render hexes as an SVG hex map.
-Each hex displays its `(x,y)` label and is colored by terrain type.
-The map uses flat-topped hexes with odd-q layout.
+The SVG map uses flat-topped hexes in an odd-q layout.
+The overview shows terrain colors. Zooming in adds `(x,y)` labels.
 
 ## Output
 
-- Planned implementations: SVG, PNG
+- Current: SVG
+- Planned: PNG
 
 ## Terrain Colors
 
-Uses CSS named colors inspired by this terrain palette.
-Some of these need to be defined and some aren't used.
+The map and legend share these CSS fill colors. Red is reserved for volcanic activity.
 
 | Terrain         | Fill Colour        | Notes                |
 |-----------------|--------------------|----------------------|
-| plains          | `wheat`            | light tan            |
+| plains          | `#C6D990`          | light grass green    |
 | forests         | `forestgreen`      | forest green         |
 | mountains       | `chocolate`        | brown                |
-| hills           | `linen`            |                      |
-| wastelands      | ?                  |                      |
-| forested hills  | ?                  |                      |
-| desert          | `khaki`            |                      |
+| hills           | `#D8B565`          | golden ochre         |
+| forested hills  | `#345747`          | deep evergreen       |
+| wastelands      | `#AD9590`          | dusty ash brown      |
 | lakes           | `lightblue`        | light blue           |
 | seas            | `deepskyblue`      | bright blue          |
+| (unknown)       | `fuchsia`          | fallback             |
+
+## Unused Terrain and State Colors
+
+| Terrain or state | Fill Colour        | Notes                |
+|------------------|--------------------|----------------------|
+| desert          | `khaki`            |                      |
 | delta           | `darkolivegreen`   |                      |
 | gravel          | `darkgray`         |                      |
 | frozen          | `white`            |                      |
@@ -33,7 +38,6 @@ Some of these need to be defined and some aren't used.
 | saltmarsh       | `yellowgreen`      |                      |
 | steppe          | `linen`            |                      |
 | swamp           | `mediumseagreen`   |                      |
-| (unknown)       | `fuchsia`          | fallback — stand out |
 
 ## Future Plans
 
