@@ -111,7 +111,7 @@
     "id": 13,
     "name": "Horseclans of the Kaliharai",
     "race": "Humans",
-    "region": "Kalihari Steppes",
+    "region": "Kaliharai Steppes",
     "x": 14,
     "y": 64,
     "preferred_terrain": "Plains"
@@ -190,7 +190,7 @@
   },
   {
     "id": 22,
-    "name": "Hordes of Garick the Reiver",
+    "name": "Hordes of Gareck the Reiver",
     "race": "Orcs",
     "region": "Redrun Downs",
     "x": 14,
@@ -210,7 +210,7 @@
     "id": 24,
     "name": "Warriors of Gorganzola",
     "race": "Halflings",
-    "region": "Gorgonzola Highlands",
+    "region": "Gorganzola Highlands",
     "x": 74,
     "y": 44,
     "preferred_terrain": "Forested Hills"
@@ -228,7 +228,7 @@
     "id": 26,
     "name": "High Elves of Eiderdale",
     "race": "Elves",
-    "region": "Forest of Elderdale",
+    "region": "Forest of Eiderdale",
     "x": 4,
     "y": 34,
     "preferred_terrain": "Forests"
@@ -237,7 +237,7 @@
     "id": 27,
     "name": "Clan Highridge",
     "race": "Dwarves",
-    "region": "High Ridge Peaks",
+    "region": "Highridge Peaks",
     "x": 24,
     "y": 34,
     "preferred_terrain": "Mountains"
@@ -336,7 +336,7 @@
     "id": 38,
     "name": "High Elves of Uleanean",
     "race": "Elves",
-    "region": "Valley of Ulcancan",
+    "region": "Valley of Uleanean",
     "x": 64,
     "y": 14,
     "preferred_terrain": "Forests"
@@ -370,7 +370,7 @@
   },
   {
     "id": 42,
-    "name": "Warriors of Belchanun",
+    "name": "Warriors of Belcanun",
     "race": "Halflings",
     "region": "Hills of Belcanun the Bold",
     "x": 74,
