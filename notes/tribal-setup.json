@@ -1,0 +1,380 @@
+[
+  {
+    "id": 1,
+    "name": "Windriders of the Great Plain",
+    "race": "Humans",
+    "region": "The Great Plains",
+    "x": 2,
+    "y": 9,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 2,
+    "name": "High Elves of the North",
+    "race": "Elves",
+    "region": "The Great Northern Forest",
+    "x": 4,
+    "y": 9,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 3,
+    "name": "Clan Goldenrock",
+    "race": "Dwarves",
+    "region": "Northern Peaks",
+    "x": 6,
+    "y": 9,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 4,
+    "name": "Hordes of Crythor the Unclean",
+    "race": "Orcs",
+    "region": "The High Lands of Balgor",
+    "x": 1,
+    "y": 8,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 5,
+    "name": "Dark Warriors of Ul the Slayer",
+    "race": "Kobolds",
+    "region": "The Land of the Slayer",
+    "x": 3,
+    "y": 8,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 6,
+    "name": "Warriors of the Fenrith",
+    "race": "Halflings",
+    "region": "Land of the Fenrith",
+    "x": 5,
+    "y": 8,
+    "preferred_terrain": "Forested Hills"
+  },
+  {
+    "id": 7,
+    "name": "Windriders of Farnehost",
+    "race": "Humans",
+    "region": "The Borderlands",
+    "x": 7,
+    "y": 8,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 8,
+    "name": "High Elves of the West",
+    "race": "Elves",
+    "region": "Oakendale Valley",
+    "x": 0,
+    "y": 7,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 9,
+    "name": "Clan Ironrock",
+    "race": "Dwarves",
+    "region": "Ironrock Mountains",
+    "x": 2,
+    "y": 7,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 10,
+    "name": "Hordes of Malakai the Mystic",
+    "race": "Orcs",
+    "region": "Hills of Malakai",
+    "x": 4,
+    "y": 7,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 11,
+    "name": "Dark Warriors of Sanganoori",
+    "race": "Kobolds",
+    "region": "Sanganoori Wastes",
+    "x": 6,
+    "y": 7,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 12,
+    "name": "Warriors of Greenholm",
+    "race": "Halflings",
+    "region": "Woodlands of Greenholm",
+    "x": 8,
+    "y": 7,
+    "preferred_terrain": "Forested Hills"
+  },
+  {
+    "id": 13,
+    "name": "Horseclans of the Kaliharai",
+    "race": "Humans",
+    "region": "Kalihari Steppes",
+    "x": 1,
+    "y": 6,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 14,
+    "name": "High Elves of Riverrun",
+    "race": "Elves",
+    "region": "Riverrun Forests",
+    "x": 3,
+    "y": 6,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 15,
+    "name": "Clan Borimor",
+    "race": "Dwarves",
+    "region": "Mountains of the Moon",
+    "x": 5,
+    "y": 6,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 16,
+    "name": "Hordes of Kyocera the Dark",
+    "race": "Orcs",
+    "region": "Kyocerian Ridge",
+    "x": 7,
+    "y": 6,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 17,
+    "name": "Dark Warriors of the Skullwind",
+    "race": "Kobolds",
+    "region": "Howling Valley",
+    "x": 9,
+    "y": 6,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 18,
+    "name": "Warriors of Salochim",
+    "race": "Halflings",
+    "region": "The Great Western Forest",
+    "x": 0,
+    "y": 5,
+    "preferred_terrain": "Forested Hills"
+  },
+  {
+    "id": 19,
+    "name": "Horseclans of Angar",
+    "race": "Humans",
+    "region": "Grasslands of Angar",
+    "x": 2,
+    "y": 5,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 20,
+    "name": "High Elves of Goldenmist",
+    "race": "Elves",
+    "region": "Goldenmist Vale",
+    "x": 6,
+    "y": 5,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 21,
+    "name": "Clan Kraynor",
+    "race": "Dwarves",
+    "region": "Warrior Plains",
+    "x": 8,
+    "y": 5,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 22,
+    "name": "Hordes of Garick the Reiver",
+    "race": "Orcs",
+    "region": "Redrun Downs",
+    "x": 1,
+    "y": 4,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 23,
+    "name": "Dark Warriors of the Barrens",
+    "race": "Kobolds",
+    "region": "Barrens of Mount Crimson",
+    "x": 3,
+    "y": 4,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 24,
+    "name": "Warriors of Gorganzola",
+    "race": "Halflings",
+    "region": "Gorgonzola Highlands",
+    "x": 7,
+    "y": 4,
+    "preferred_terrain": "Forested Hills"
+  },
+  {
+    "id": 25,
+    "name": "Horseclans of Logal",
+    "race": "Humans",
+    "region": "Lowlands of Logal",
+    "x": 9,
+    "y": 4,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 26,
+    "name": "High Elves of Eiderdale",
+    "race": "Elves",
+    "region": "Forest of Elderdale",
+    "x": 0,
+    "y": 3,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 27,
+    "name": "Clan Highridge",
+    "race": "Dwarves",
+    "region": "High Ridge Peaks",
+    "x": 2,
+    "y": 3,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 28,
+    "name": "Hordes of Baligor the Reaper",
+    "race": "Orcs",
+    "region": "Hills of Baligor",
+    "x": 4,
+    "y": 3,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 29,
+    "name": "Dark Warriors of Karigar",
+    "race": "Kobolds",
+    "region": "Land of the Karigar",
+    "x": 6,
+    "y": 3,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 30,
+    "name": "Warriors of the Haruchai",
+    "race": "Halflings",
+    "region": "Riverlands of the Haruchai",
+    "x": 8,
+    "y": 3,
+    "preferred_terrain": "Forested Hills"
+  },
+  {
+    "id": 31,
+    "name": "Horseclans of Skar",
+    "race": "Humans",
+    "region": "Northern Plains of Skar",
+    "x": 1,
+    "y": 2,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 32,
+    "name": "High Lords of Silverdale",
+    "race": "Elves",
+    "region": "Silverdale Forestlands",
+    "x": 3,
+    "y": 2,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 33,
+    "name": "Clan Bloodstone",
+    "race": "Dwarves",
+    "region": "High Rock Mountains",
+    "x": 5,
+    "y": 2,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 34,
+    "name": "Hordes of Balarg the Slayer",
+    "race": "Orcs",
+    "region": "Barrenrock Downs",
+    "x": 7,
+    "y": 2,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 35,
+    "name": "Dark Warriors of Khar",
+    "race": "Kobolds",
+    "region": "Wastelands of Khar",
+    "x": 9,
+    "y": 2,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 36,
+    "name": "Warriors of Faruchai",
+    "race": "Halflings",
+    "region": "Land of the Faruchai",
+    "x": 2,
+    "y": 1,
+    "preferred_terrain": "Forested Hills"
+  },
+  {
+    "id": 37,
+    "name": "Windriders of Faragon",
+    "race": "Humans",
+    "region": "Sea of Grass",
+    "x": 4,
+    "y": 1,
+    "preferred_terrain": "Plains"
+  },
+  {
+    "id": 38,
+    "name": "High Elves of Uleanean",
+    "race": "Elves",
+    "region": "Valley of Ulcancan",
+    "x": 6,
+    "y": 1,
+    "preferred_terrain": "Forests"
+  },
+  {
+    "id": 39,
+    "name": "Clan Silverrock",
+    "race": "Dwarves",
+    "region": "Razorteeth Mountains",
+    "x": 8,
+    "y": 1,
+    "preferred_terrain": "Mountains"
+  },
+  {
+    "id": 40,
+    "name": "Hordes of Galurath the Black",
+    "race": "Orcs",
+    "region": "Darkmoor Ridges",
+    "x": 3,
+    "y": 0,
+    "preferred_terrain": "Hills"
+  },
+  {
+    "id": 41,
+    "name": "Dark Warriors of the Red Eye",
+    "race": "Kobolds",
+    "region": "The Great Barrens",
+    "x": 5,
+    "y": 0,
+    "preferred_terrain": "Wastelands"
+  },
+  {
+    "id": 42,
+    "name": "Warriors of Belchanun",
+    "race": "Halflings",
+    "region": "Hills of Belcanun the Bold",
+    "x": 7,
+    "y": 0,
+    "preferred_terrain": "Forested Hills"
+  }
+]
