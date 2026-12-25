@@ -1,5 +1,6 @@
+import type { FormComponentRef } from '@inertiajs/core';
 import { Form, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertActions, AlertDescription, AlertTitle } from '@/components/catalyst/alert';
 import { Badge } from '@/components/catalyst/badge';
 import { Button } from '@/components/catalyst/button';
@@ -23,8 +24,14 @@ function formatDate(value: string): string {
 }
 
 function EmailForm({ action, label, placeholder }: { action: string; label: string; placeholder: string }) {
+    const form = useRef<FormComponentRef>(null);
+
+    // The form keeps its last errors until it submits again, so clear them once another action succeeds...
+    useEffect(() => router.on('success', () => form.current?.clearErrors()), []);
+
     return (
         <Form
+            ref={form}
             action={action}
             method="post"
             resetOnSuccess
