@@ -731,6 +731,176 @@
         display: block;
       }
     }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Screen-reader only label */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* TOC Search Filter */
+    .toc-search {
+      margin-bottom: 1.5rem;
+    }
+
+    .search-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-field input[type='search'] {
+      width: 100%;
+      padding: 0.6rem 4.75rem 0.6rem 0.9rem;
+      border: 1px solid rgba(9, 9, 11, 0.14);
+      border-radius: 0.5rem;
+      background-color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      color: var(--color-ink);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .search-field input[type='search']::placeholder {
+      color: var(--color-subtle);
+    }
+
+    .search-field input[type='search']:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.3rem;
+      background-color: var(--color-stripe);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-subtle);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.375rem;
+      background-color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      cursor: pointer;
+    }
+
+    .search-clear:hover {
+      border-color: var(--color-accent-rule);
+      color: var(--color-accent);
+    }
+
+    .search-status {
+      margin: 0.5rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--color-subtle);
+      min-height: 1.25rem;
+    }
+
+    .search-results {
+      margin-top: 0.5rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.5rem;
+      background-color: #ffffff;
+      overflow: hidden;
+    }
+
+    .search-results ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .search-results li + li {
+      border-top: 1px solid var(--color-border-soft);
+    }
+
+    .search-result-link {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem 0.75rem;
+      padding: 0.6rem 0.9rem;
+      text-decoration: none;
+      color: var(--color-ink);
+      transition: background-color 120ms ease;
+    }
+
+    .search-result-link:hover,
+    .search-result-link:focus-visible {
+      background-color: var(--color-accent-tint);
+      outline: none;
+    }
+
+    .search-badge {
+      display: inline-block;
+      padding: 0.05rem 0.45rem;
+      border: 1px solid var(--color-accent-rule);
+      border-radius: 0.3rem;
+      background-color: var(--color-accent-tint);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+
+    .search-result-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+    }
+
+    .search-result-meta {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--color-subtle);
+    }
+
+    .search-result-syntax {
+      flex-basis: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--color-muted);
+    }
+
+    .search-empty {
+      margin: 0;
+      padding: 1rem 0.9rem;
+      font-size: 0.9rem;
+      color: var(--color-muted);
+    }
+
+    @media print {
+      .toc-search {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -808,6 +978,16 @@
       <div class="toc-header">
         <h2>Contents</h2>
         <a href="#order-summary" class="toc-jump">Jump to Order Summary &rarr;</a>
+      </div>
+      <div class="toc-search">
+        <label for="rulebook-search" class="sr-only">Filter orders, sections, and reference tables</label>
+        <div class="search-field">
+          <input id="rulebook-search" type="search" placeholder="Filter orders (e.g. BC, siege, shrine) or sections..." autocomplete="off">
+          <kbd class="search-kbd" id="rulebook-search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" id="rulebook-search-clear" class="search-clear" hidden>Clear</button>
+        </div>
+        <p id="rulebook-search-status" class="search-status" aria-live="polite"></p>
+        <div id="rulebook-search-results" class="search-results" hidden></div>
       </div>
       <div class="toc-grid">
         <div class="toc-group">
@@ -4495,6 +4675,214 @@
 
       targets.forEach((el) => observer.observe(el));
       setActive(activeId);
+
+      // Client-side search filter for chapters, subsections, orders, and tables
+      const input = document.getElementById('rulebook-search');
+      const clearBtn = document.getElementById('rulebook-search-clear');
+      const kbdHint = document.getElementById('rulebook-search-kbd');
+      const statusEl = document.getElementById('rulebook-search-status');
+      const resultsEl = document.getElementById('rulebook-search-results');
+      const tocGrid = document.querySelector('.toc-grid');
+
+      if (!input || !resultsEl || !tocGrid) return;
+
+      const cleanText = (s) => (s || '').replace(/\s+/g, ' ').trim();
+      const titleCase = (s) => {
+        const t = cleanText(s).replace(/[:.]+$/, '');
+        const letters = t.replace(/[^a-zA-Z]/g, '');
+        const upper = t.replace(/[^A-Z]/g, '');
+        if (letters.length > 0 && upper.length / letters.length > 0.75) {
+          const minor = new Set(['of', 'and', 'in', 'the', 'with', 'to', 'a', 'an', 'for', 'on', 'at', 'from']);
+          return t
+            .toLowerCase()
+            .split(/(\s+|\/|-)/)
+            .map((part, idx) => {
+              if (!part || /^(\s+|\/|-)$/.test(part)) return part;
+              if (idx > 0 && minor.has(part)) return part;
+              return part.charAt(0).toUpperCase() + part.slice(1);
+            })
+            .join('');
+        }
+        return t;
+      };
+
+      const entries = [];
+      let currentChapter = '';
+      document.querySelectorAll('main > h2[id], main > h3[id], table caption[id]').forEach((el) => {
+        const tag = el.tagName.toLowerCase();
+        if (tag === 'h2') {
+          currentChapter = titleCase(el.textContent);
+          entries.push({
+            id: el.id,
+            kind: 'Chapter',
+            code: '',
+            title: currentChapter,
+            meta: 'Chapter',
+            syntax: '',
+            haystack: `${currentChapter} ${el.id}`.toLowerCase(),
+          });
+        } else if (tag === 'h3') {
+          const orderSpan = el.querySelector('.order-title');
+          if (orderSpan) {
+            const title = titleCase(orderSpan.textContent);
+            const full = cleanText(el.textContent);
+            const syntax = cleanText(full.slice(cleanText(orderSpan.textContent).length));
+            const code = el.id === 'z' ? 'Z*' : el.id === 'aa' ? 'AA–SA' : el.id.toUpperCase();
+            // Extract all sub-codes (e.g. ZAA..ZTA, AA/AT/AF/AS/TA/FA/SA) for matching
+            const subCodes = Array.from(syntax.matchAll(/\b([A-Z]{2,3})\s*\(/g)).map((m) => m[1]);
+            const codeTokens = Array.from(new Set([el.id.toUpperCase(), ...subCodes])).join(' ');
+            entries.push({
+              id: el.id,
+              kind: 'Order',
+              code,
+              title,
+              meta: currentChapter,
+              syntax,
+              codeTokens: codeTokens.toLowerCase(),
+              haystack: `${codeTokens} ${title} ${syntax} ${currentChapter}`.toLowerCase(),
+            });
+          } else {
+            const title = titleCase(el.textContent);
+            entries.push({
+              id: el.id,
+              kind: 'Section',
+              code: '',
+              title,
+              meta: currentChapter,
+              syntax: '',
+              haystack: `${title} ${currentChapter} ${el.id}`.toLowerCase(),
+            });
+          }
+        } else if (tag === 'caption') {
+          const title = cleanText(el.textContent);
+          entries.push({
+            id: el.id,
+            kind: 'Table',
+            code: '',
+            title,
+            meta: 'Reference Table',
+            syntax: '',
+            haystack: `${title} table ${el.id}`.toLowerCase(),
+          });
+        }
+      });
+
+      const scoreEntry = (entry, terms, raw) => {
+        if (!terms.every((t) => entry.haystack.includes(t))) return -1;
+        let score = 0;
+        if (entry.codeTokens) {
+          const codes = entry.codeTokens.split(' ');
+          if (codes.includes(raw)) score += 100;
+          else if (codes.some((c) => c.startsWith(raw))) score += 60;
+        }
+        const lowerTitle = entry.title.toLowerCase();
+        if (lowerTitle === raw) score += 80;
+        else if (lowerTitle.startsWith(raw)) score += 40;
+        else if (lowerTitle.includes(raw)) score += 20;
+        if (entry.kind === 'Order') score += 5;
+        return score;
+      };
+
+      const renderResults = (query) => {
+        const raw = query.trim().toLowerCase();
+        const active = raw.length > 0;
+        clearBtn.hidden = !active;
+        if (kbdHint) kbdHint.hidden = active;
+
+        if (!active) {
+          resultsEl.hidden = true;
+          resultsEl.innerHTML = '';
+          tocGrid.hidden = false;
+          statusEl.textContent = '';
+          return;
+        }
+
+        const terms = raw.split(/\s+/).filter(Boolean);
+        const matches = entries
+          .map((e) => ({ entry: e, score: scoreEntry(e, terms, raw) }))
+          .filter((x) => x.score >= 0)
+          .sort((a, b) => b.score - a.score);
+
+        tocGrid.hidden = true;
+        resultsEl.hidden = false;
+        resultsEl.innerHTML = '';
+
+        if (matches.length === 0) {
+          statusEl.textContent = `No matches for "${query.trim()}".`;
+          const p = document.createElement('p');
+          p.className = 'search-empty';
+          p.textContent = 'No matching sections, orders, or reference tables found.';
+          resultsEl.appendChild(p);
+          return;
+        }
+
+        statusEl.textContent = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'} — press Enter to jump to the top result.`;
+        const ul = document.createElement('ul');
+        matches.slice(0, 30).forEach(({ entry }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'search-result-link';
+          a.href = `#${entry.id}`;
+
+          if (entry.code) {
+            const badge = document.createElement('span');
+            badge.className = 'search-badge';
+            badge.textContent = entry.code;
+            a.appendChild(badge);
+          }
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'search-result-title';
+          titleSpan.textContent = entry.title;
+          a.appendChild(titleSpan);
+
+          const metaSpan = document.createElement('span');
+          metaSpan.className = 'search-result-meta';
+          metaSpan.textContent = entry.meta;
+          a.appendChild(metaSpan);
+
+          if (entry.syntax) {
+            const syn = document.createElement('span');
+            syn.className = 'search-result-syntax';
+            syn.textContent = entry.syntax;
+            a.appendChild(syn);
+          }
+
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+        resultsEl.appendChild(ul);
+      };
+
+      input.addEventListener('input', () => renderResults(input.value));
+
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        renderResults('');
+        input.focus();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          input.value = '';
+          renderResults('');
+        } else if (e.key === 'Enter') {
+          const first = resultsEl.querySelector('a.search-result-link');
+          if (first) {
+            e.preventDefault();
+            first.click();
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+        e.preventDefault();
+        document.getElementById('contents')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        input.focus();
+      });
     })();
   </script>
 </body>
