@@ -52,9 +52,28 @@ func TestNewGameMap(t *testing.T) {
 	if len(hexes) != 10_000 {
 		t.Fatalf("got %d hexes, want 10,000", len(hexes))
 	}
+	// Region rows run north to south, as in notes/tribal-setup.md.
+	regions := []string{
+		"....F.M...",
+		".H.W.T....",
+		"F.M.H.W.T.",
+		"...F.M.H.W",
+		"T.....F.M.",
+		".H.W...T..",
+		"F.M.H.W.T.",
+		"...F.M.H.W",
+		"..T...F.M.",
+		"...H.W.T..",
+	}
+	terrain := map[byte]models.Terrain{
+		'.': models.Plains, 'F': models.Forests, 'M': models.Mountains,
+		'H': models.Hills, 'W': models.Wastelands, 'T': models.ForestedHills,
+	}
 	for i, h := range hexes {
-		if h.X != i%100 || h.Y != i/100 || h.Terrain != "plains" || h.Frozen || h.Desert || h.Volcanic {
-			t.Fatalf("expected plain at (%d,%d) with all flags off, got %+v", i%100, i/100, h)
+		x, y := i%100, i/100
+		want := terrain[regions[9-y/10][x/10]]
+		if h.X != x || h.Y != y || h.Terrain != want || h.Frozen || h.Desert || h.Volcanic {
+			t.Fatalf("expected %s at (%d,%d) with all flags off, got %+v", want, x, y, h)
 		}
 	}
 

@@ -1,16 +1,42 @@
 package actions
 
 import (
+	"cmp"
 	"context"
+	"encoding/json/v2"
 	"fmt"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/notes"
 )
 
 func CreateGame(ctx context.Context, game *models.Game) error {
+	var tribes []struct {
+		X                int    `json:"x"`
+		Y                int    `json:"y"`
+		PreferredTerrain string `json:"preferred_terrain"`
+	}
+	if err := json.Unmarshal(notes.TribalSetup, &tribes); err != nil {
+		return fmt.Errorf("load tribal setup: %w", err)
+	}
+
+	const regionSize = 10
+	var regions [models.MapHeight / regionSize][models.MapWidth / regionSize]models.Terrain
+	for _, tribe := range tribes {
+		start := models.Coord{X: tribe.X, Y: tribe.Y}
+		if !start.Valid() {
+			return fmt.Errorf("tribal start outside map: %v", start)
+		}
+		terrain, err := models.ParseTerrain(tribe.PreferredTerrain)
+		if err != nil {
+			return fmt.Errorf("tribal terrain at %v: %w", start, err)
+		}
+		regions[start.Y/regionSize][start.X/regionSize] = terrain
+	}
+
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, game); err != nil {
 			return fmt.Errorf("create game: %w", err)
@@ -19,7 +45,8 @@ func CreateGame(ctx context.Context, game *models.Game) error {
 		hexes := make([]models.Hex, 0, models.MapWidth*models.MapHeight)
 		for y := range models.MapHeight {
 			for x := range models.MapWidth {
-				hexes = append(hexes, models.Hex{GameID: game.ID, X: x, Y: y, Terrain: models.Plains})
+				terrain := cmp.Or(regions[y/regionSize][x/regionSize], models.Plains)
+				hexes = append(hexes, models.Hex{GameID: game.ID, X: x, Y: y, Terrain: terrain})
 			}
 		}
 		if err := model.InsertMany(ctx, hexes); err != nil {
