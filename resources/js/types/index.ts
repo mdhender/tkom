@@ -41,6 +41,7 @@ export type Game = {
     name: string;
     description: string | null;
     created_by: number;
+    started_at: string | null;
     created_at: string;
     updated_at: string;
 };
@@ -54,6 +55,7 @@ export type GameSummary = Game & {
 export type GamePlayer = {
     id: number;
     user_id: number;
+    tribe_id?: number;
     name: string;
     email?: string;
     status: PlayerStatus;

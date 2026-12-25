@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -63,7 +64,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", user.Name+" joined the game.")
+	inertia.Flash(r, "toast", user.Name+" can now choose a tribe.")
 
 	return web.RedirectRoute("games.show", &game)
 }
@@ -91,12 +92,37 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	player.Status = form.Status
-	if err := model.Save(r, &player); err != nil {
+	if _, err := db.Table("game_players").WhereEq("id", player.ID).Update(r, db.Values{"status": form.Status, "updated_at": date.Now(r)}); err != nil {
 		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", "Player status updated.")
 
+	return web.RedirectRoute("games.show", &game)
+}
+
+func Destroy(r *web.Request) *web.Response {
+	game, err := model.FromRoute[models.Game](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := auth.Authorize(r, models.ManageGame(&game)); err != nil {
+		return web.Fail(err)
+	}
+	player, err := model.FromRoute[models.GamePlayer](r, "player")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if player.GameID != game.ID {
+		return web.Abort(http.StatusNotFound)
+	}
+	n, err := player.BeforeStart().Delete(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if n == 0 {
+		return web.Abort(http.StatusForbidden)
+	}
+	inertia.Flash(r, "toast", "Player removed.")
 	return web.RedirectRoute("games.show", &game)
 }

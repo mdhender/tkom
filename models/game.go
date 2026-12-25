@@ -5,18 +5,20 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 )
 
 type Game struct {
 	model.Model
 
-	ID          int64     `json:"id"`
-	Name        string    `json:"name"`
-	Description *string   `json:"description"`
-	CreatedBy   int64     `json:"created_by"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID          int64      `json:"id"`
+	Name        string     `json:"name"`
+	Description *string    `json:"description"`
+	CreatedBy   int64      `json:"created_by"`
+	StartedAt   *time.Time `json:"started_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 
 	Players            []GamePlayer `json:"players,omitzero" model:"has_many"`
 	ActivePlayers      []GamePlayer `json:"active_players,omitzero" model:"has_many,scope=Active"`
@@ -32,14 +34,14 @@ const (
 	PlayerInactive PlayerStatus = "inactive"
 )
 
-// GamePlayer is an account's single position in a game. Positions are never
-// deleted; a player who quits is marked inactive...
+// After game start, inactive positions retain their tribes.
 type GamePlayer struct {
 	model.Model
 
 	ID        int64        `json:"id"`
 	GameID    int64        `json:"game_id"`
 	UserID    int64        `json:"user_id"`
+	TribeID   *int         `json:"tribe_id"`
 	Status    PlayerStatus `json:"status" db:",default"`
 	CreatedAt time.Time    `json:"created_at"`
 	UpdatedAt time.Time    `json:"updated_at"`
@@ -50,6 +52,12 @@ type GamePlayer struct {
 
 func (GamePlayer) Active(q *model.Builder[GamePlayer]) *model.Builder[GamePlayer] {
 	return q.WhereEq("status", PlayerActive)
+}
+
+// Check the start cutoff in the write itself so a concurrent start cannot slip past it.
+func (p GamePlayer) BeforeStart() *db.Query {
+	games := db.Table("games").Select("id").WhereEq("id", p.GameID).WhereNull("started_at")
+	return db.Table("game_players").WhereEq("id", p.ID).WhereIn("game_id", games)
 }
 
 type GameMaster struct {

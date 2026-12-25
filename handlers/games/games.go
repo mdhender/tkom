@@ -1,9 +1,11 @@
 package games
 
 import (
+	"slices"
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -78,6 +80,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 type PlayerView struct {
+	TribeID  *int                `json:"tribe_id,omitzero"`
 	ID       int64               `json:"id"`
 	UserID   int64               `json:"user_id"`
 	Name     string              `json:"name"`
@@ -135,6 +138,21 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	userID := models.CurrentUser(r).ID
+	var mine *models.GamePlayer
+	taken := make(map[int]bool)
+	for _, p := range players {
+		if p.UserID == userID {
+			mine = &p
+		}
+		if p.TribeID != nil {
+			taken[*p.TribeID] = true
+		}
+	}
+	choosing := mine != nil && mine.Status == models.PlayerActive && mine.TribeID == nil
+	if choosing && !canManage {
+		players = []models.GamePlayer{*mine}
+	}
 	playerViews := make([]PlayerView, len(players))
 	for i, p := range players {
 		playerViews[i] = PlayerView{
@@ -146,6 +164,7 @@ func Show(r *web.Request) *web.Response {
 		}
 		if canManage {
 			playerViews[i].Email = p.User.Email
+			playerViews[i].TribeID = p.TribeID
 		}
 	}
 
@@ -167,6 +186,26 @@ func Show(r *web.Request) *web.Response {
 		},
 	}
 
+	if canManage || mine != nil {
+		tribes, err := actions.Tribes()
+		if err != nil {
+			return web.Fail(err)
+		}
+		if mine != nil && mine.TribeID != nil {
+			for _, tribe := range tribes {
+				if tribe.ID == *mine.TribeID {
+					props["myTribe"] = tribe
+					break
+				}
+			}
+		}
+		if canManage {
+			props["tribes"] = tribes
+		}
+		if choosing {
+			props["availableTribes"] = slices.DeleteFunc(slices.Clone(tribes), func(t actions.Tribe) bool { return taken[t.ID] })
+		}
+	}
 	if canManage {
 		positions := db.Table("game_players").Select("user_id").WhereEq("game_id", game.ID)
 		options, err := db.Table("users").Select("id", "name").WhereNotIn("id", positions).
@@ -217,9 +256,9 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	game.Name = form.Name
-	game.Description = form.Description
-	if err := model.Save(r, &game); err != nil {
+	if _, err := db.Table("games").WhereEq("id", game.ID).Update(r, db.Values{
+		"name": form.Name, "description": form.Description, "updated_at": date.Now(r),
+	}); err != nil {
 		return web.Fail(err)
 	}
 

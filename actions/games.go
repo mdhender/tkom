@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json/v2"
 	"fmt"
+	"slices"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -12,6 +13,24 @@ import (
 	"app/models"
 	"app/notes"
 )
+
+type Tribe struct {
+	ID     int    `json:"id"`
+	Race   string `json:"race"`
+	Name   string `json:"name"`
+	Region string `json:"region"`
+}
+
+func Tribes() ([]Tribe, error) {
+	var tribes []Tribe
+	if err := json.Unmarshal(notes.TribalSetup, &tribes); err != nil {
+		return nil, fmt.Errorf("load tribes: %w", err)
+	}
+	slices.SortFunc(tribes, func(a, b Tribe) int {
+		return cmp.Or(cmp.Compare(a.Race, b.Race), cmp.Compare(a.Name, b.Name), cmp.Compare(a.Region, b.Region))
+	})
+	return tribes, nil
+}
 
 func CreateGame(ctx context.Context, game *models.Game) error {
 	var tribes []struct {

@@ -140,6 +140,86 @@ func TestAccountsHoldOnlyOnePositionPerGame(t *testing.T) {
 	}
 }
 
+func TestGameStartRequiresTribesForActivePlayersInThisGame(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	player := client.Create(factories.User)
+	game := createGame(t, client, &admin, "Medokh I")
+	other := createGame(t, client, &admin, "Medokh II")
+	base := client.Route("games.show", &game)
+	client.ActingAs(&admin).Post(base+"/players", accountForm(admin))
+	client.ActingAs(&admin).Post(base+"/players", accountForm(player))
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &other), accountForm(player))
+	ready := client.Route("games.players.update", "game", &game, "player", position(t, client, game, admin).ID)
+	waiting := client.Route("games.players.update", "game", &game, "player", position(t, client, game, player).ID)
+	client.ActingAs(&admin).Post(ready+"/tribe", url.Values{"tribe_id": {"33"}, "confirmed": {"true"}}).AssertRedirect(base)
+
+	client.ActingAs(&admin).Post(base+"/start", nil).AssertInvalid("start")
+	client.AssertDatabaseHas("games", db.Values{"id": game.ID, "started_at": nil})
+	client.ActingAs(&admin).Patch(waiting, url.Values{"status": {"inactive"}}).AssertRedirect(base)
+	client.ActingAs(&admin).Post(base+"/start", nil).AssertRedirect(base)
+	client.Refresh(&game)
+	if game.StartedAt == nil {
+		t.Fatal("inactive players and players in other games should not block start")
+	}
+}
+
+func TestTribeClaimsAndPregameRemovals(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	gm := client.Create(factories.User)
+	first := client.Create(factories.User)
+	second := client.Create(factories.User)
+	game := createGame(t, client, &admin, "Medokh I")
+	other := createGame(t, client, &admin, "Medokh II")
+	base := client.Route("games.show", &game)
+	client.ActingAs(&admin).Post(base+"/masters", accountForm(gm))
+	client.ActingAs(&gm).Post(base+"/players", accountForm(first))
+	client.ActingAs(&gm).Post(base+"/players", accountForm(second))
+	client.ActingAs(&admin).Post(client.Route("games.players.store", &other), accountForm(second))
+	playerURL := func(g models.Game, u models.User) string {
+		return client.Route("games.players.update", "game", &g, "player", position(t, client, g, u).ID)
+	}
+	a, b, c := playerURL(game, first), playerURL(game, second), playerURL(other, second)
+	pick := url.Values{"tribe_id": {"33"}, "confirmed": {"true"}}
+
+	client.ActingAs(&first).Get(base).
+		AssertPropCount("players", 1).
+		AssertPropCount("availableTribes", 42).
+		AssertProp("availableTribes.0.race", "Dwarves").
+		AssertProp("availableTribes.0.name", "Clan Bloodstone").
+		AssertProp("availableTribes.0.region", "High Rock Mountains").
+		AssertPropMissing("tribes")
+	client.ActingAs(&first).Post(b+"/tribe", pick).AssertNotFound()
+	client.ActingAs(&first).Post(a+"/tribe", url.Values{"tribe_id": {"33"}}).AssertInvalid("confirmed")
+	client.ActingAs(&first).Post(a+"/tribe", url.Values{"tribe_id": {"43"}, "confirmed": {"true"}}).AssertInvalid("tribe_id")
+	client.ActingAs(&first).Post(a+"/tribe", pick).AssertRedirect(base).
+		AssertPropCount("players", 2).AssertProp("myTribe.id", 33).AssertPropMissing("availableTribes")
+	client.ActingAs(&first).Post(a+"/tribe", url.Values{"tribe_id": {"15"}, "confirmed": {"true"}}).AssertInvalid("tribe_id")
+
+	client.ActingAs(&second).Get(base).AssertPropCount("availableTribes", 41).
+		AssertProp("availableTribes.0.name", "Clan Borimor").AssertPropMissing("players.0.tribe_id")
+	client.ActingAs(&second).Post(b+"/tribe", pick).AssertInvalid("tribe_id")
+	client.ActingAs(&second).Post(c+"/tribe", pick).AssertRedirectToRoute("games.show", &other)
+
+	client.ActingAs(&gm).Get(base).AssertPropCount("tribes", 42).
+		AssertProp("players.0.tribe_id", 33).AssertProp("players.0.name", first.Name)
+	client.ActingAs(&first).Delete(a + "/tribe").AssertForbidden()
+	client.ActingAs(&first).Delete(b).AssertForbidden()
+	client.ActingAs(&first).Post(base+"/start", nil).AssertForbidden()
+	client.ActingAs(&gm).Delete(a + "/tribe").AssertRedirect(base)
+	client.ActingAs(&first).Get(base).AssertPropCount("availableTribes", 42)
+	client.ActingAs(&second).Post(b+"/tribe", pick).AssertRedirect(base)
+	client.ActingAs(&gm).Delete(b).AssertRedirect(base)
+	client.ActingAs(&second).Get(base).AssertNotFound()
+
+	client.ActingAs(&first).Post(a+"/tribe", pick).AssertRedirect(base)
+	client.ActingAs(&gm).Post(base+"/start", nil).AssertRedirect(base)
+	client.ActingAs(&gm).Delete(a + "/tribe").AssertForbidden()
+	client.ActingAs(&gm).Delete(a).AssertForbidden()
+	client.ActingAs(&first).Get(base).AssertProp("myTribe.id", 33)
+}
+
 func TestGameMastersManageOnlyTheirOwnGames(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.User.State(factories.Admin))

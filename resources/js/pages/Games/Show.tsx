@@ -14,6 +14,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { Game, GameMaster, GamePlayer, SharedProps, User } from '@/types';
 
 type Account = Pick<User, 'id' | 'name'>;
+type Tribe = { id: number; race: string; name: string; region: string };
 
 type Props = {
     game: Game;
@@ -21,6 +22,9 @@ type Props = {
     masters: GameMaster[];
     availablePlayers?: Account[];
     availableMasters?: Account[];
+    tribes?: Tribe[];
+    availableTribes?: Tribe[];
+    myTribe?: Tribe;
     can: { manage: boolean; administer: boolean };
 };
 
@@ -75,10 +79,105 @@ function AccountForm({ action, role, accounts }: { action: string; role: string;
     );
 }
 
-export default function Show({ game, players, masters, availablePlayers, availableMasters, can }: Props) {
-    const { auth } = usePage<SharedProps>().props;
+function TribeList({
+    tribes,
+    players,
+    choose,
+}: {
+    tribes: Tribe[];
+    players: GamePlayer[];
+    choose?: (tribe: Tribe) => void;
+}) {
+    const assignments = new Map(players.filter((p) => p.tribe_id).map((p) => [p.tribe_id, p]));
+    return (
+        <section className="mt-10">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <Subheading>{choose ? 'Choose your tribe' : 'Tribe assignments'}</Subheading>
+                <Text>
+                    {choose
+                        ? `${tribes.length} available`
+                        : `${assignments.size} picked · ${tribes.length - assignments.size} available`}
+                </Text>
+            </div>
+            {choose && (
+                <Text className="mt-1">
+                    {tribes.length
+                        ? 'Choose a tribe to join the game. You can’t switch after confirming.'
+                        : 'No tribes remain. Contact a game master.'}
+                </Text>
+            )}
+            {!!tribes.length && (
+                <ul className="mt-4 max-h-[55vh] divide-y divide-zinc-950/10 overflow-y-auto rounded-xl border border-zinc-950/10 px-4 text-sm dark:divide-white/10 dark:border-white/10">
+                    {tribes.map((t) => {
+                        const player = assignments.get(t.id);
+                        return (
+                            <li key={t.id} className="flex items-center justify-between gap-3 py-3">
+                                <div className="grid min-w-0 gap-1 md:flex-1 md:grid-cols-[7rem_1fr_1fr] md:items-center md:gap-3">
+                                    <span className="text-zinc-500 dark:text-zinc-400">{t.race}</span>
+                                    <span className="font-medium">{t.name}</span>
+                                    <span className="text-zinc-600 dark:text-zinc-400">{t.region}</span>
+                                </div>
+                                {choose ? (
+                                    <Button outline aria-label={`Choose ${t.name}`} onClick={() => choose(t)}>
+                                        Choose
+                                    </Button>
+                                ) : (
+                                    <div className="w-1/4 text-right wrap-anywhere">
+                                        {player ? (
+                                            `${player.name} (#${player.user_id})`
+                                        ) : (
+                                            <Badge color="lime">Available</Badge>
+                                        )}
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+export default function Show({
+    game,
+    players,
+    masters,
+    availablePlayers,
+    availableMasters,
+    tribes,
+    availableTribes,
+    myTribe,
+    can,
+}: Props) {
+    const { auth, errors } = usePage<SharedProps>().props;
     const [confirmingDelete, setConfirmingDelete] = useState(false);
-    const activeCount = players.filter((p) => p.status === 'active').length;
+    const [confirmation, setConfirmation] = useState<{
+        title: string;
+        description: string;
+        label: string;
+        url: string;
+        tribe?: Tribe;
+        remove?: boolean;
+    } | null>(null);
+    const [busy, setBusy] = useState(false);
+    const mine = players.find((p) => p.user_id === auth.user?.id);
+    function confirm() {
+        if (!confirmation || busy) return;
+        const { url, remove, tribe } = confirmation;
+        setBusy(true);
+        router.visit(url, {
+            method: remove ? 'delete' : 'post',
+            data: tribe ? { tribe_id: tribe.id, confirmed: true } : {},
+            preserveScroll: !!remove,
+            onFinish: () => {
+                setBusy(false);
+                setConfirmation(null);
+            },
+        });
+    }
+    const activePlayers = players.filter((p) => p.status === 'active');
+    const waiting = activePlayers.filter((p) => !p.tribe_id);
 
     function setStatus(player: GamePlayer, status: GamePlayer['status']) {
         router.patch(`/games/${game.id}/players/${player.id}`, { status }, { preserveScroll: true });
@@ -89,11 +188,32 @@ export default function Show({ game, players, masters, availablePlayers, availab
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                     <Heading>{game.name}</Heading>
+                    {game.started_at && (
+                        <Badge color="lime" className="mt-2">
+                            In progress
+                        </Badge>
+                    )}
                     {game.description && <Text className="mt-2 max-w-2xl whitespace-pre-line">{game.description}</Text>}
                 </div>
                 {can.manage && (
                     <div className="flex flex-wrap gap-2">
                         {can.administer && <Button href={`/games/${game.id}/map`}>View map</Button>}
+                        {!game.started_at && (
+                            <Button
+                                disabled={waiting.length > 0}
+                                onClick={() =>
+                                    setConfirmation({
+                                        title: `Start ${game.name}?`,
+                                        description:
+                                            'Once the game starts, you can no longer remove players or clear their tribes. This cannot be undone.',
+                                        label: 'Start game',
+                                        url: `/games/${game.id}/start`,
+                                    })
+                                }
+                            >
+                                Start game
+                            </Button>
+                        )}
                         <Button outline href={`/games/${game.id}/edit`}>
                             Edit
                         </Button>
@@ -106,11 +226,44 @@ export default function Show({ game, players, masters, availablePlayers, availab
                 )}
             </div>
 
-            <section className="mt-12">
+            {can.manage && !game.started_at && waiting.length > 0 && (
+                <Text className="mt-4 wrap-anywhere" role="status">
+                    Waiting for {waiting.map((p) => p.name).join(', ')} to choose a tribe before the game can start.
+                </Text>
+            )}
+            {errors.tribe_id && (
+                <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+                    {errors.tribe_id}
+                </p>
+            )}
+            {myTribe && (
+                <section className="mt-10">
+                    <Subheading>Your tribe: {myTribe.name}</Subheading>
+                    <Text>
+                        {myTribe.race} · {myTribe.region}
+                    </Text>
+                </section>
+            )}
+            {availableTribes && mine && (
+                <TribeList
+                    tribes={availableTribes}
+                    players={players}
+                    choose={(tribe) =>
+                        setConfirmation({
+                            title: `Choose ${tribe.name}?`,
+                            description: `${tribe.race} · ${tribe.region}. You can’t change your tribe after confirming.`,
+                            label: 'Confirm tribe',
+                            url: `/games/${game.id}/players/${mine.id}/tribe`,
+                            tribe,
+                        })
+                    }
+                />
+            )}
+            <section className="mt-12" hidden={!!availableTribes && !can.manage}>
                 <div className="flex items-baseline justify-between">
                     <Subheading>Players</Subheading>
                     <Text>
-                        {activeCount} active of {players.length}
+                        {activePlayers.length} active of {players.length}
                     </Text>
                 </div>
                 {can.manage && (
@@ -124,6 +277,7 @@ export default function Show({ game, players, masters, availablePlayers, availab
                             <TableRow>
                                 <TableHeader>Name</TableHeader>
                                 {can.manage && <TableHeader>Email</TableHeader>}
+                                {can.manage && <TableHeader>Tribe</TableHeader>}
                                 <TableHeader>Status</TableHeader>
                                 <TableHeader>Joined</TableHeader>
                                 {can.manage && <TableHeader className="text-right">Actions</TableHeader>}
@@ -139,6 +293,11 @@ export default function Show({ game, players, masters, availablePlayers, availab
                                         )}
                                     </TableCell>
                                     {can.manage && <TableCell className="text-zinc-500">{player.email}</TableCell>}
+                                    {can.manage && (
+                                        <TableCell>
+                                            {tribes?.find((t) => t.id === player.tribe_id)?.name ?? 'Unassigned'}
+                                        </TableCell>
+                                    )}
                                     <TableCell>
                                         <Badge color={player.status === 'active' ? 'lime' : 'zinc'}>
                                             {player.status === 'active' ? 'Active' : 'Inactive'}
@@ -156,6 +315,40 @@ export default function Show({ game, players, masters, availablePlayers, availab
                                                     Reactivate
                                                 </Button>
                                             )}
+                                            {!game.started_at && player.tribe_id && (
+                                                <Button
+                                                    plain
+                                                    onClick={() =>
+                                                        setConfirmation({
+                                                            title: `Clear ${player.name}’s tribe?`,
+                                                            description:
+                                                                'The tribe will become available and this player can choose again.',
+                                                            label: 'Clear tribe',
+                                                            remove: true,
+                                                            url: `/games/${game.id}/players/${player.id}/tribe`,
+                                                        })
+                                                    }
+                                                >
+                                                    Clear tribe
+                                                </Button>
+                                            )}
+                                            {!game.started_at && (
+                                                <Button
+                                                    plain
+                                                    onClick={() =>
+                                                        setConfirmation({
+                                                            title: `Remove ${player.name}?`,
+                                                            description:
+                                                                'This removes their position from the game and releases any tribe they picked.',
+                                                            label: 'Remove player',
+                                                            remove: true,
+                                                            url: `/games/${game.id}/players/${player.id}`,
+                                                        })
+                                                    }
+                                                >
+                                                    Remove player
+                                                </Button>
+                                            )}
                                         </TableCell>
                                     )}
                                 </TableRow>
@@ -165,6 +358,7 @@ export default function Show({ game, players, masters, availablePlayers, availab
                 )}
             </section>
 
+            {tribes && <TribeList tribes={tribes} players={players} />}
             <section className="mt-14">
                 <Subheading>Game masters</Subheading>
                 <Text className="mt-1">Game masters manage this game. Administrators manage every game.</Text>
@@ -212,6 +406,23 @@ export default function Show({ game, players, masters, availablePlayers, availab
                 )}
             </section>
 
+            <Alert
+                open={!!confirmation}
+                onClose={() => {
+                    if (!busy) setConfirmation(null);
+                }}
+            >
+                <AlertTitle>{confirmation?.title}</AlertTitle>
+                <AlertDescription>{confirmation?.description}</AlertDescription>
+                <AlertActions>
+                    <Button plain disabled={busy} onClick={() => setConfirmation(null)}>
+                        Cancel
+                    </Button>
+                    <Button color={confirmation?.remove ? 'red' : 'dark/zinc'} disabled={busy} onClick={confirm}>
+                        {confirmation?.label}
+                    </Button>
+                </AlertActions>
+            </Alert>
             <Alert open={confirmingDelete} onClose={setConfirmingDelete}>
                 <AlertTitle>Delete {game.name}?</AlertTitle>
                 <AlertDescription>

@@ -13,11 +13,13 @@ import (
 	"app/handlers/gamemasters"
 	"app/handlers/gameplayers"
 	"app/handlers/games"
+	"app/handlers/gamestarts"
 	"app/handlers/impersonations"
 	"app/handlers/invitationacceptances"
 	"app/handlers/invitationexpirations"
 	"app/handlers/invitations"
 	"app/handlers/sessions"
+	"app/handlers/tribeassignments"
 	"app/handlers/userroles"
 	"app/handlers/users"
 	"app/handlers/welcome"
@@ -49,6 +51,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Post("/games/{game}/players", gameplayers.Store).Name("games.players.store")
 		route.Patch("/games/{game}/players/{player}", gameplayers.Update).Name("games.players.update")
+		route.Delete("/games/{game}/players/{player}", gameplayers.Destroy)
+		route.Post("/games/{game}/players/{player}/tribe", tribeassignments.Store)
+		route.Delete("/games/{game}/players/{player}/tribe", tribeassignments.Destroy)
+		route.Post("/games/{game}/start", gamestarts.Store)
 
 		route.Post("/games/{game}/masters", gamemasters.Store).Name("games.masters.store")
 		route.Delete("/games/{game}/masters/{master}", gamemasters.Destroy).Name("games.masters.destroy")
