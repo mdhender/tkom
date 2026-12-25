@@ -28,6 +28,22 @@ type Hex struct {
 	Game *Game `json:"game,omitzero" model:"belongs_to"`
 }
 
+type PlayerHex struct {
+	model.Model
+
+	ID           int64   `json:"id"`
+	GamePlayerID int64   `json:"game_player_id"`
+	HexID        int64   `json:"hex_id"`
+	Terrain      Terrain `json:"terrain"`
+	Frozen       bool    `json:"frozen"`
+	Desert       bool    `json:"desert"`
+	Volcanic     bool    `json:"volcanic"`
+	LastSeenTurn int     `json:"last_seen_turn"`
+
+	GamePlayer *GamePlayer `json:"-" model:"belongs_to"`
+	Hex        *Hex        `json:"-" model:"belongs_to"`
+}
+
 type Terrain string
 
 const (
