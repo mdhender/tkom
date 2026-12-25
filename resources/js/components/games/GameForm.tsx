@@ -20,7 +20,18 @@ export function GameForm({ game, submitLabel, cancelHref }: Props) {
                         <FieldGroup>
                             <Field>
                                 <Label>Name</Label>
-                                <Input name="name" required defaultValue={game?.name} invalid={!!errors.name} />
+                                <Input
+                                    name="name"
+                                    required
+                                    autoComplete="off"
+                                    data-1p-ignore="true"
+                                    data-lpignore="true"
+                                    data-bwignore="true"
+                                    data-form-type="other"
+                                    data-protonpass-ignore="true"
+                                    defaultValue={game?.name}
+                                    invalid={!!errors.name}
+                                />
                                 {errors.name && <ErrorMessage>{errors.name}</ErrorMessage>}
                             </Field>
                             <Field>
