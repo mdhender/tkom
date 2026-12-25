@@ -1,7 +1,9 @@
 package actions
 
 import (
+	"cmp"
 	"context"
+	"encoding/json/v2"
 	"fmt"
 	"slices"
 
@@ -10,6 +12,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/notes"
 )
 
 // ObserveHexes records server-captured snapshots using the observation turn, even for delayed reports.
@@ -77,6 +80,40 @@ type MapHex struct {
 	Desert       bool           `json:"desert"`
 	Volcanic     bool           `json:"volcanic"`
 	LastSeenTurn *int           `json:"last_seen_turn,omitzero"`
+}
+
+type TribeLocation struct {
+	ID     int    `json:"id"`
+	Name   string `json:"name"`
+	Race   string `json:"race"`
+	Player string `json:"player"`
+	X      int    `json:"x"`
+	Y      int    `json:"y"`
+}
+
+// TribeLocations places each player's tribe at its starting hex, since tribes do not move yet.
+func TribeLocations(ctx context.Context, gameID int64) ([]TribeLocation, error) {
+	var setup []TribeLocation
+	if err := json.Unmarshal(notes.TribalSetup, &setup); err != nil {
+		return nil, fmt.Errorf("load tribal setup: %w", err)
+	}
+	players, err := model.Query[models.GamePlayer]().With("user").
+		WhereEq("game_id", gameID).WhereNotNull("tribe_id").Get(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("load tribe assignments: %w", err)
+	}
+	locations := make([]TribeLocation, 0, len(players))
+	for _, p := range players {
+		i := slices.IndexFunc(setup, func(t TribeLocation) bool { return t.ID == *p.TribeID })
+		if i < 0 {
+			return nil, fmt.Errorf("player %d holds unknown tribe %d", p.ID, *p.TribeID)
+		}
+		tribe := setup[i]
+		tribe.Player = p.User.Name
+		locations = append(locations, tribe)
+	}
+	slices.SortFunc(locations, func(a, b TribeLocation) int { return cmp.Compare(a.Name, b.Name) })
+	return locations, nil
 }
 
 func MapHexes(ctx context.Context, gameID int64, user *models.User) ([]MapHex, error) {

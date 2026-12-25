@@ -25,13 +25,22 @@ func TestMapKnowledge(t *testing.T) {
 		AssertProp("hexes.9940.terrain", "forests")
 	user := client.Create(factories.User)
 	other := client.Create(factories.User)
-	player := models.GamePlayer{GameID: game.ID, UserID: user.ID}
-	adminPlayer := models.GamePlayer{GameID: game.ID, UserID: admin.ID}
+	windriders, highElves := 1, 2
+	player := models.GamePlayer{GameID: game.ID, UserID: user.ID, TribeID: &windriders}
+	adminPlayer := models.GamePlayer{GameID: game.ID, UserID: admin.ID, TribeID: &highElves}
 	for _, p := range []*models.GamePlayer{&player, &adminPlayer} {
 		if err := model.Create(ctx, p); err != nil {
 			t.Fatal(err)
 		}
 	}
+	client.ActingAs(&admin).Get(mapURL).AssertOK().
+		AssertPropCount("tribes", 2).
+		AssertProp("tribes.0.name", "High Elves of the North").
+		AssertProp("tribes.0.player", admin.Name).
+		AssertProp("tribes.0.x", 44).
+		AssertProp("tribes.1.name", "Windriders of the Great Plains").
+		AssertProp("tribes.1.player", user.Name).
+		AssertProp("tribes.1.y", 94)
 	hex, err := model.Query[models.Hex]().WhereEq("game_id", game.ID).WhereEq("x", 5).WhereEq("y", 7).First(ctx)
 	if err != nil {
 		t.Fatal(err)

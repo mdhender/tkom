@@ -25,9 +25,15 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	tribes, err := actions.TribeLocations(r, game.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Games/Map", inertia.Props{
 		"game":   game,
 		"hexes":  hexes,
+		"tribes": tribes,
 		"width":  models.MapWidth,
 		"height": models.MapHeight,
 	})
