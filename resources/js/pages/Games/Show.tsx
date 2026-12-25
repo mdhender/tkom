@@ -92,7 +92,8 @@ export default function Show({ game, players, masters, availablePlayers, availab
                     {game.description && <Text className="mt-2 max-w-2xl whitespace-pre-line">{game.description}</Text>}
                 </div>
                 {can.manage && (
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                        {can.administer && <Button href={`/games/${game.id}/map`}>View map</Button>}
                         <Button outline href={`/games/${game.id}/edit`}>
                             Edit
                         </Button>

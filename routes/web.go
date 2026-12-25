@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/gamemaps"
 	"app/handlers/gamemasters"
 	"app/handlers/gameplayers"
 	"app/handlers/games"
@@ -41,6 +42,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/games/create", games.Create).Name("games.create")
 		route.Post("/games", games.Store)
 		route.Get("/games/{game}", games.Show).Name("games.show")
+		route.Get("/games/{game}/map", gamemaps.Show).Name("games.map.show")
 		route.Get("/games/{game}/edit", games.Edit).Name("games.edit")
 		route.Patch("/games/{game}", games.Update)
 		route.Delete("/games/{game}", games.Destroy).Name("games.destroy")

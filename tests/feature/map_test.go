@@ -16,6 +16,13 @@ func TestMapKnowledge(t *testing.T) {
 	ctx := client.Context()
 	admin := client.Create(factories.User.State(factories.Admin))
 	game := createGame(t, client, &admin, "Medokh")
+	mapURL := client.Route("games.map.show", &game)
+	client.ActingAs(&admin).Get(mapURL).AssertOK().AssertInertia("Games/Map").
+		AssertProp("game.id", game.ID).
+		AssertPropCount("hexes", 10_000).
+		AssertProp("hexes.9940.x", 40).
+		AssertProp("hexes.9940.y", 99).
+		AssertProp("hexes.9940.terrain", "forests")
 	user := client.Create(factories.User)
 	other := client.Create(factories.User)
 	player := models.GamePlayer{GameID: game.ID, UserID: user.ID}
@@ -66,6 +73,8 @@ func TestMapKnowledge(t *testing.T) {
 	if err := model.Create(ctx, &models.GameMaster{GameID: game.ID, UserID: other.ID}); err != nil {
 		t.Fatal(err)
 	}
+	client.ActingAs(&user).Get(mapURL).AssertForbidden()
+	client.ActingAs(&other).Get(mapURL).AssertForbidden()
 	for _, viewer := range []*models.User{&admin, &other} {
 		world, err := actions.MapHexes(ctx, game.ID, viewer)
 		if err != nil || len(world) != 10_000 {
