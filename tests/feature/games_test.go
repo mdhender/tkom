@@ -164,6 +164,52 @@ func TestGameStartRequiresTribesForActivePlayersInThisGame(t *testing.T) {
 	}
 }
 
+func TestStartingPosition(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Admin))
+	user := client.Create(factories.User)
+	game := createGame(t, client, &admin, "The Great Plains")
+	base := client.Route("games.show", &game)
+	client.ActingAs(&admin).Post(base+"/players", accountForm(user))
+	player := position(t, client, game, user)
+	path := client.Route("games.players.update", "game", &game, "player", player.ID)
+	client.ActingAs(&user).Post(path+"/tribe", url.Values{"tribe_id": {"1"}, "confirmed": {"true"}}).AssertRedirect(base)
+	despot := url.Values{"government": {"Despot"}}
+	client.ActingAs(&user).Patch(base+"/government", despot).AssertForbidden()
+	client.ActingAs(&user).Post(base+"/towns", nil).AssertForbidden()
+	client.ActingAs(&admin).Post(base+"/start", nil).AssertRedirect(base)
+	client.ActingAs(&admin).Get(base).AssertPropMissing("assets")
+	client.ActingAs(&admin).Patch(base+"/government", despot).AssertNotFound()
+	client.ActingAs(&admin).Post(base+"/towns", nil).AssertNotFound()
+
+	client.ActingAs(&user).Get(base).AssertProp("assets.government", "Monarchy").
+		AssertPropCount("assets.sites", 37).AssertPropCount("assets.settlements", 3).
+		AssertProp("assets.settlements.2.site.x", 24).AssertProp("assets.settlements.2.site.y", 94).
+		AssertProp("assets.settlements.2.castle", true).
+		AssertProp("assets.settlements.2.armies.2.soldiers", 500)
+	hex := func(g models.Game, x, y int) string {
+		t.Helper()
+		h, err := model.Query[models.Hex]().WhereEq("game_id", g.ID).WhereEq("x", x).WhereEq("y", y).First(client.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strconv.FormatInt(h.ID, 10)
+	}
+	other := createGame(t, client, &admin, "Other campaign")
+	first, second := hex(game, 24, 97), hex(game, 26, 94)
+	for _, invalid := range []string{hex(game, 27, 97), hex(other, 26, 94)} {
+		client.ActingAs(&user).Post(base+"/towns", url.Values{"first": {first}, "second": {invalid}}).AssertInvalid("second")
+	}
+	client.ActingAs(&user).Post(base+"/towns", url.Values{"first": {first}, "second": {second}}).AssertRedirect(base)
+	client.ActingAs(&user).Post(base+"/towns", url.Values{"first": {second}, "second": {first}}).AssertInvalid("first")
+	client.ActingAs(&user).Patch(base+"/government", url.Values{"government": {"Monarchy"}}).AssertInvalid("government")
+	client.ActingAs(&user).Patch(base+"/government", despot).AssertRedirect(base)
+	client.ActingAs(&user).Patch(base+"/government", url.Values{"government": {"Republican"}}).AssertInvalid("government")
+	client.ActingAs(&user).Get(base).AssertProp("assets.government", "Despot").AssertPropCount("assets.sites", 0).
+		AssertProp("assets.settlements.0.site.y", 97).AssertProp("assets.settlements.1.site.x", 26)
+	client.ActingAs(&admin).Delete(base).AssertRedirectToRoute("games.index")
+}
+
 func TestTribeClaimsAndPregameRemovals(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.User.State(factories.Admin))

@@ -78,6 +78,14 @@ func (c Coord) Valid() bool {
 	return c.X >= 0 && c.X < MapWidth && c.Y >= 0 && c.Y < MapHeight
 }
 
+func (c Coord) cube() hexg.Hex {
+	return layout.OffsetToCube(hexg.NewOffsetCoord(c.X, MapHeight-1-c.Y))
+}
+
+func (c Coord) Distance(other Coord) int {
+	return c.cube().Distance(other.cube())
+}
+
 // Neighbor rejects unsupported directions and steps beyond the map.
 func (c Coord) Neighbor(direction string) (Coord, bool) {
 	if !c.Valid() {
@@ -103,8 +111,7 @@ func (c Coord) Neighbor(direction string) (Coord, bool) {
 
 	// hexg rows increase southward, while game Y increases northward.
 	step, _ := layout.BearingToDirection(bearing)
-	hex := layout.OffsetToCube(hexg.NewOffsetCoord(c.X, MapHeight-1-c.Y))
-	next := layout.CubeToOffset(hex.Neighbor(step))
+	next := layout.CubeToOffset(c.cube().Neighbor(step))
 	dest := Coord{next.Col, MapHeight - 1 - next.Row}
 	return dest, dest.Valid()
 }

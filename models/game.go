@@ -38,13 +38,16 @@ const (
 type GamePlayer struct {
 	model.Model
 
-	ID        int64        `json:"id"`
-	GameID    int64        `json:"game_id"`
-	UserID    int64        `json:"user_id"`
-	TribeID   *int         `json:"tribe_id"`
-	Status    PlayerStatus `json:"status" db:",default"`
-	CreatedAt time.Time    `json:"created_at"`
-	UpdatedAt time.Time    `json:"updated_at"`
+	ID           int64        `json:"id"`
+	GameID       int64        `json:"game_id"`
+	UserID       int64        `json:"user_id"`
+	TribeID      *int         `json:"tribe_id"`
+	Government   string       `json:"-" db:",default"`
+	FirstTownID  *int64       `json:"-"`
+	SecondTownID *int64       `json:"-"`
+	Status       PlayerStatus `json:"status" db:",default"`
+	CreatedAt    time.Time    `json:"created_at"`
+	UpdatedAt    time.Time    `json:"updated_at"`
 
 	Game *Game `json:"game,omitzero" model:"belongs_to"`
 	User *User `json:"user,omitzero" model:"belongs_to"`

@@ -9,6 +9,7 @@ import { Heading, Subheading } from '@/components/catalyst/heading';
 import { Select } from '@/components/catalyst/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/catalyst/table';
 import { Text } from '@/components/catalyst/text';
+import { StartingPosition, type Assets } from '@/components/games/StartingPosition';
 import { noAutofill } from '@/components/games/noAutofill';
 import AppLayout from '@/layouts/AppLayout';
 import type { Game, GameMaster, GamePlayer, SharedProps, User } from '@/types';
@@ -25,6 +26,7 @@ type Props = {
     tribes?: Tribe[];
     availableTribes?: Tribe[];
     myTribe?: Tribe;
+    assets?: Assets;
     can: { manage: boolean; administer: boolean };
 };
 
@@ -148,6 +150,7 @@ export default function Show({
     tribes,
     availableTribes,
     myTribe,
+    assets,
     can,
 }: Props) {
     const { auth, errors } = usePage<SharedProps>().props;
@@ -244,6 +247,7 @@ export default function Show({
                     </Text>
                 </section>
             )}
+            {assets && <StartingPosition gameId={game.id} assets={assets} />}
             {availableTribes && mine && (
                 <TribeList
                     tribes={availableTribes}

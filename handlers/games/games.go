@@ -192,6 +192,13 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		if mine != nil && mine.TribeID != nil {
+			if game.StartedAt != nil && mine.Status == models.PlayerActive {
+				assets, err := actions.PlayerAssets(r, *mine)
+				if err != nil {
+					return web.Fail(err)
+				}
+				props["assets"] = assets
+			}
 			for _, tribe := range tribes {
 				if tribe.ID == *mine.TribeID {
 					props["myTribe"] = tribe

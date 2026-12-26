@@ -19,6 +19,7 @@ import (
 	"app/handlers/invitationexpirations"
 	"app/handlers/invitations"
 	"app/handlers/sessions"
+	"app/handlers/startingpositions"
 	"app/handlers/tribeassignments"
 	"app/handlers/userroles"
 	"app/handlers/users"
@@ -55,6 +56,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/games/{game}/players/{player}/tribe", tribeassignments.Store)
 		route.Delete("/games/{game}/players/{player}/tribe", tribeassignments.Destroy)
 		route.Post("/games/{game}/start", gamestarts.Store)
+		route.Post("/games/{game}/towns", startingpositions.Store)
+		route.Patch("/games/{game}/government", startingpositions.Update)
 
 		route.Post("/games/{game}/masters", gamemasters.Store).Name("games.masters.store")
 		route.Delete("/games/{game}/masters/{master}", gamemasters.Destroy).Name("games.masters.destroy")
