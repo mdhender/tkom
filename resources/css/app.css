@@ -1,5 +1,16 @@
 @import 'tailwindcss';
 
+@custom-variant dark {
+    &:where([data-theme='dark'], [data-theme='dark'] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(html:not([data-theme]), html:not([data-theme]) *) {
+            @slot;
+        }
+    }
+}
+
 @source '../js';
 
 @source not '../../storage';

@@ -35,7 +35,9 @@ export default function Index({ games }: { games: GameSummary[] }) {
                         {games.map((game) => (
                             <TableRow key={game.id} href={`/games/${game.id}`} title={game.name}>
                                 <TableCell className="font-medium">{game.name}</TableCell>
-                                <TableCell className="text-zinc-500">{game.active_players_count}</TableCell>
+                                <TableCell className="text-zinc-500 dark:text-zinc-400">
+                                    {game.active_players_count}
+                                </TableCell>
                                 <TableCell>
                                     <GameRoles game={game} />
                                 </TableCell>

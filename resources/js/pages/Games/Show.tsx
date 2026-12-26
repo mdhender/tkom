@@ -116,7 +116,7 @@ function TribeList({
                             <li key={t.id} className="flex items-center justify-between gap-3 py-3">
                                 <div className="grid min-w-0 gap-1 md:flex-1 md:grid-cols-[7rem_1fr_1fr] md:items-center md:gap-3">
                                     <span className="text-zinc-500 dark:text-zinc-400">{t.race}</span>
-                                    <span className="font-medium">{t.name}</span>
+                                    <span className="font-medium text-zinc-950 dark:text-white">{t.name}</span>
                                     <span className="text-zinc-600 dark:text-zinc-400">{t.region}</span>
                                 </div>
                                 {choose ? (
@@ -293,10 +293,14 @@ export default function Show({
                                     <TableCell className="font-medium">
                                         {player.name}
                                         {player.user_id === auth.user?.id && (
-                                            <span className="ml-2 text-xs text-zinc-500">(you)</span>
+                                            <span className="ml-2 text-xs text-zinc-500 dark:text-zinc-400">(you)</span>
                                         )}
                                     </TableCell>
-                                    {can.manage && <TableCell className="text-zinc-500">{player.email}</TableCell>}
+                                    {can.manage && (
+                                        <TableCell className="text-zinc-500 dark:text-zinc-400">
+                                            {player.email}
+                                        </TableCell>
+                                    )}
                                     {can.manage && (
                                         <TableCell>
                                             {tribes?.find((t) => t.id === player.tribe_id)?.name ?? 'Unassigned'}
@@ -307,7 +311,9 @@ export default function Show({
                                             {player.status === 'active' ? 'Active' : 'Inactive'}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell className="text-zinc-500">{formatDate(player.joined_at)}</TableCell>
+                                    <TableCell className="text-zinc-500 dark:text-zinc-400">
+                                        {formatDate(player.joined_at)}
+                                    </TableCell>
                                     {can.manage && (
                                         <TableCell className="text-right">
                                             {player.status === 'active' ? (
@@ -388,7 +394,11 @@ export default function Show({
                             {masters.map((master) => (
                                 <TableRow key={master.id}>
                                     <TableCell className="font-medium">{master.name}</TableCell>
-                                    {can.manage && <TableCell className="text-zinc-500">{master.email}</TableCell>}
+                                    {can.manage && (
+                                        <TableCell className="text-zinc-500 dark:text-zinc-400">
+                                            {master.email}
+                                        </TableCell>
+                                    )}
                                     {can.administer && (
                                         <TableCell className="text-right">
                                             <Button

@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Keys of Medokh — Rulebook</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {
+      // Keep the system theme when storage is unavailable.
+    }
+  </script>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,19 +23,29 @@
       --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-      --color-bg: #ffffff;
-      --color-ink: #09090b;
-      --color-body: #3f3f46;
-      --color-muted: #52525b;
-      --color-subtle: #71717a;
-      --color-accent: #1e3a8a;
-      --color-accent-tint: rgba(30, 58, 138, 0.05);
-      --color-accent-rule: rgba(30, 58, 138, 0.25);
-      --color-border: rgba(9, 9, 11, 0.1);
-      --color-border-soft: rgba(9, 9, 11, 0.06);
-      --color-stripe: rgba(9, 9, 11, 0.025);
-      --color-button: #18181b;
-      --color-button-hover: #27272a;
+      color-scheme: light dark;
+      --color-bg: light-dark(#ffffff, #18181b);
+      --color-ink: light-dark(#09090b, #fafafa);
+      --color-body: light-dark(#3f3f46, #e4e4e7);
+      --color-muted: light-dark(#52525b, #d4d4d8);
+      --color-subtle: light-dark(#686871, #b4b4be);
+      --color-accent: light-dark(#1e3a8a, #93c5fd);
+      --color-accent-tint: light-dark(rgba(30, 58, 138, 0.05), rgba(147, 197, 253, 0.1));
+      --color-accent-rule: light-dark(rgba(30, 58, 138, 0.25), rgba(147, 197, 253, 0.4));
+      --color-border: light-dark(rgba(9, 9, 11, 0.1), rgba(255, 255, 255, 0.2));
+      --color-border-soft: light-dark(rgba(9, 9, 11, 0.06), rgba(255, 255, 255, 0.1));
+      --color-stripe: light-dark(rgba(9, 9, 11, 0.025), rgba(255, 255, 255, 0.04));
+      --color-button: light-dark(#18181b, #3f3f46);
+      --color-button-hover: light-dark(#27272a, #52525b);
+    }
+
+    @media screen {
+      :root[data-theme='light'] { color-scheme: light; }
+      :root[data-theme='dark'] { color-scheme: dark; }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
     }
 
     *,
@@ -266,7 +284,7 @@
     a {
       color: var(--color-accent);
       text-decoration: underline;
-      text-decoration-color: rgba(30, 58, 138, 0.35);
+      text-decoration-color: var(--color-accent-rule);
       text-underline-offset: 0.2em;
       transition: text-decoration-color 150ms ease;
     }
@@ -310,7 +328,7 @@
 
     thead th {
       padding: 0.625rem 0.75rem;
-      border-bottom: 1px solid rgba(9, 9, 11, 0.16);
+      border-bottom: 1px solid var(--color-border);
       font-size: 0.8125rem;
       font-weight: 600;
       color: var(--color-subtle);
@@ -431,8 +449,8 @@
     }
 
     table.map-grid td.blocked {
-      background-color: #18181b;
-      color: #18181b;
+      background-color: var(--color-ink);
+      color: transparent;
     }
 
     /* Footer */
@@ -482,7 +500,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background-color: rgba(255, 255, 255, 0.92);
+      background-color: color-mix(in srgb, var(--color-bg) 92%, transparent);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--color-border-soft);
     }
@@ -582,7 +600,7 @@
       padding: 1.75rem 1.5rem;
       border-top: 1px solid var(--color-border);
       border-bottom: 1px solid var(--color-border);
-      background-color: rgba(30, 58, 138, 0.02);
+      background-color: var(--color-stripe);
     }
 
     .toc-header {
@@ -717,7 +735,7 @@
 
     .order-chips a:hover {
       border-color: var(--color-accent);
-      background-color: rgba(30, 58, 138, 0.12);
+      background-color: var(--color-accent-tint);
     }
 
     @media print {
@@ -764,9 +782,9 @@
     .search-field input[type='search'] {
       width: 100%;
       padding: 0.6rem 4.75rem 0.6rem 0.9rem;
-      border: 1px solid rgba(9, 9, 11, 0.14);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
-      background-color: #ffffff;
+      background-color: var(--color-bg);
       font-family: var(--font-sans);
       font-size: 0.9375rem;
       line-height: 1.4;
@@ -781,7 +799,7 @@
     .search-field input[type='search']:focus {
       outline: none;
       border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      box-shadow: 0 0 0 3px var(--color-accent-tint);
     }
 
     .search-kbd {
@@ -803,7 +821,7 @@
       padding: 0.25rem 0.6rem;
       border: 1px solid var(--color-border);
       border-radius: 0.375rem;
-      background-color: #ffffff;
+      background-color: var(--color-bg);
       font-family: var(--font-sans);
       font-size: 0.8rem;
       font-weight: 500;
@@ -827,7 +845,7 @@
       margin-top: 0.5rem;
       border: 1px solid var(--color-border);
       border-radius: 0.5rem;
-      background-color: #ffffff;
+      background-color: var(--color-bg);
       overflow: hidden;
     }
 

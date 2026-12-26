@@ -3,6 +3,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script>
+            try {
+                const theme = localStorage.getItem('theme');
+                if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+            } catch {
+                // Keep the system theme when storage is unavailable.
+            }
+        </script>
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,7 +20,7 @@
         {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
         {{.Head}}
     </head>
-    <body class="antialiased">
+    <body class="antialiased dark:bg-zinc-900 dark:text-white dark:scheme-dark">
         {{.Body}}
     </body>
 </html>

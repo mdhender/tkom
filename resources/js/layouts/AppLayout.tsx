@@ -2,13 +2,16 @@ import {
     ArrowRightStartOnRectangleIcon,
     BookOpenIcon,
     ChevronUpIcon,
+    ComputerDesktopIcon,
     EnvelopeIcon,
     GlobeAltIcon,
     HomeIcon,
+    MoonIcon,
+    SunIcon,
     UsersIcon,
 } from '@heroicons/react/16/solid';
 import { router, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Avatar } from '@/components/catalyst/avatar';
 import { Button } from '@/components/catalyst/button';
 import {
@@ -80,18 +83,49 @@ function AccountMenu({
     );
 }
 
+const themes = {
+    light: { icon: SunIcon, next: 'dark' },
+    dark: { icon: MoonIcon, next: 'system' },
+    system: { icon: ComputerDesktopIcon, next: 'light' },
+} as const;
+
 export default function AppLayout({ title, children }: AppLayoutProps) {
     const page = usePage<SharedProps>();
     const { name, auth } = page.props;
     const toast = page.flash?.toast;
     const pathname = page.url.split('?')[0];
     const user = auth.user;
+    const [theme, setTheme] = useState<keyof typeof themes>('system');
+    useEffect(() => {
+        const saved = document.documentElement.dataset.theme;
+        if (saved === 'light' || saved === 'dark') setTheme(saved);
+    }, []);
+
+    const { icon: ThemeIcon, next } = themes[theme];
+    const label = `Theme: ${theme}. Switch to ${next === 'system' ? 'system default' : next}`;
+    function switchTheme() {
+        setTheme(next);
+        if (next === 'system') delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = next;
+        try {
+            if (next === 'system') localStorage.removeItem('theme');
+            else localStorage.setItem('theme', next);
+        } catch {
+            // The switch still works for this page when storage is blocked.
+        }
+    }
+    const themeSwitch = (
+        <NavbarItem onClick={switchTheme} aria-label={label} title={label}>
+            <ThemeIcon />
+        </NavbarItem>
+    );
 
     return (
         <SidebarLayout
             navbar={
                 <Navbar>
                     <NavbarSpacer />
+                    {themeSwitch}
                     {user && (
                         <NavbarSection>
                             <Dropdown>
@@ -107,9 +141,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             sidebar={
                 <Sidebar>
                     <SidebarHeader>
-                        <SidebarItem href="/dashboard">
-                            <SidebarLabel>{name}</SidebarLabel>
-                        </SidebarItem>
+                        <div className="flex items-center gap-2">
+                            <SidebarItem href="/dashboard" className="min-w-0 flex-1">
+                                <SidebarLabel>{name}</SidebarLabel>
+                            </SidebarItem>
+                            <div className="max-lg:hidden">{themeSwitch}</div>
+                        </div>
                     </SidebarHeader>
 
                     <SidebarBody>
@@ -165,7 +202,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                             <span className="block truncate text-sm/5 font-medium text-zinc-950 dark:text-white">
                                                 {user.name}
                                             </span>
-                                            <span className="block truncate text-xs/5 font-normal text-zinc-500 dark:text-zinc-400">
+                                            <span className="block truncate text-xs/5 font-normal text-zinc-600 dark:text-zinc-400">
                                                 {user.is_admin ? 'Administrator' : 'Member'}
                                             </span>
                                         </span>

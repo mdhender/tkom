@@ -136,7 +136,7 @@ export default function Index({ invitations }: { invitations: Invitation[] }) {
                 <TableBody>
                     {invitations.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={5} className="text-center text-zinc-500">
+                            <TableCell colSpan={5} className="text-center text-zinc-500 dark:text-zinc-400">
                                 No invitations yet.
                             </TableCell>
                         </TableRow>
@@ -149,8 +149,10 @@ export default function Index({ invitations }: { invitations: Invitation[] }) {
                                         {statusLabels[invitation.status]}
                                     </Badge>
                                 </TableCell>
-                                <TableCell className="text-zinc-500">{invitation.inviter?.name ?? '—'}</TableCell>
-                                <TableCell className="text-zinc-500">
+                                <TableCell className="text-zinc-500 dark:text-zinc-400">
+                                    {invitation.inviter?.name ?? '—'}
+                                </TableCell>
+                                <TableCell className="text-zinc-500 dark:text-zinc-400">
                                     {invitation.status === 'accepted' && invitation.accepted_at
                                         ? `Accepted ${formatDate(invitation.accepted_at)}`
                                         : formatDate(invitation.expires_at)}

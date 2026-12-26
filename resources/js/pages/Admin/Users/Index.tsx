@@ -30,7 +30,7 @@ export default function Index({ users }: { users: User[] }) {
                     {users.map((user) => (
                         <TableRow key={user.id}>
                             <TableCell className="font-medium">{user.name}</TableCell>
-                            <TableCell className="text-zinc-500">{user.email}</TableCell>
+                            <TableCell className="text-zinc-500 dark:text-zinc-400">{user.email}</TableCell>
                             <TableCell>
                                 {user.id === auth.user?.id ? (
                                     <Badge color="amber">Administrator (you)</Badge>

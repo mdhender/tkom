@@ -23,7 +23,7 @@ export default function Login() {
                         </div>
 
                         {typeof status === 'string' && status.length > 0 && (
-                            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                                 {status}
                             </div>
                         )}

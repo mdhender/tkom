@@ -37,7 +37,7 @@ function formatDate(value: string): string {
 
 function Stat({ title, value, href, detail }: { title: string; value: number; href: string; detail: string }) {
     return (
-        <div>
+        <div className="text-zinc-950 dark:text-white">
             <Divider />
             <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">{title}</div>
             <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">{value}</div>
@@ -88,13 +88,15 @@ function AdminOverview({ overview }: { overview: Overview }) {
                     {overview.recent_users.map((user) => (
                         <TableRow key={user.id}>
                             <TableCell className="font-medium">{user.name}</TableCell>
-                            <TableCell className="text-zinc-500">{user.email}</TableCell>
+                            <TableCell className="text-zinc-500 dark:text-zinc-400">{user.email}</TableCell>
                             <TableCell>
                                 <Badge color={user.is_admin ? 'blue' : 'zinc'}>
                                     {user.is_admin ? 'Administrator' : 'Member'}
                                 </Badge>
                             </TableCell>
-                            <TableCell className="text-right text-zinc-500">{formatDate(user.created_at)}</TableCell>
+                            <TableCell className="text-right text-zinc-500 dark:text-zinc-400">
+                                {formatDate(user.created_at)}
+                            </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
@@ -129,7 +131,7 @@ export default function Dashboard({ games, overview }: { games: GameSummary[]; o
                             <Text className="mt-1">Your positions will appear here once you join one.</Text>
                         </div>
                     ) : (
-                        <ul className="divide-y divide-zinc-950/5">
+                        <ul className="divide-y divide-zinc-950/5 dark:divide-white/10">
                             {games.map((game) => (
                                 <li key={game.id} className="flex items-center justify-between gap-4 py-4">
                                     <div className="min-w-0">
@@ -172,7 +174,9 @@ export default function Dashboard({ games, overview }: { games: GameSummary[]; o
                                 loading="lazy"
                                 className="aspect-[3/2] w-full rounded-sm object-cover ring-2 ring-zinc-950"
                             />
-                            <div className="mt-2 font-serif text-lg text-blue-900 italic">{race.name}</div>
+                            <div className="mt-2 font-serif text-lg text-blue-900 italic dark:text-blue-300">
+                                {race.name}
+                            </div>
                             <Text className="mt-0.5 !text-xs/5">{race.description}</Text>
                         </li>
                     ))}

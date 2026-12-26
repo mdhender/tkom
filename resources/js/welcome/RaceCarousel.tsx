@@ -98,7 +98,9 @@ export function RaceCarousel({ active, onChange }: Props) {
                         aria-current={index === active}
                         className={clsx(
                             'h-2 rounded-full transition-all',
-                            index === active ? 'w-8 bg-blue-900' : 'w-2 bg-blue-900/25 hover:bg-blue-900/50',
+                            index === active
+                                ? 'w-8 bg-blue-900 dark:bg-blue-300'
+                                : 'w-2 bg-blue-900/25 hover:bg-blue-900/50 dark:bg-blue-300/50 dark:hover:bg-blue-300/80',
                         )}
                     />
                 ))}
